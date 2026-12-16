@@ -1,0 +1,237 @@
+{
+  "slug": "dmit",
+  "name": "DMIT 特价机汇总",
+  "site": "https://www.dmittea.com",
+  "updatedAt": "2026-10-17",
+  "children": [
+    {
+      "name": "洛杉矶机",
+      "note": "IPv4 ← CN2GIA　IPv6 ← CMIN2/9929",
+      "testUrl": "https://LApro.dmittea.com",
+      "children": [
+        {
+          "name": "Premium (Pro)",
+          "note": "三网 CN2GIA",
+          "children": [
+            {
+              "name": "LAX.Pro.Wee",
+              "specs": "1C/1G/20G/500G@0.5Gbps",
+              "note": "超量限速 2Mbps 无限流量",
+              "price": "39.90",
+              "cycle": "年"
+            },
+            {
+              "name": "LAX.Pro.Echo",
+              "alias": "埃克",
+              "specs": "1C/1G/20G/600G@1Gbps",
+              "note": "超量限速 2Mbps 无限流量",
+              "price": "45.90",
+              "cycle": "年"
+            },
+            {
+              "name": "LAX.Pro.MALIBU",
+              "alias": "迈锐宝",
+              "specs": "1C/1G/20G/1000G@1Gbps",
+              "note": "超量限速 2Mbps 无限流量",
+              "price": "49.90",
+              "cycle": "年"
+            },
+            {
+              "name": "LAX.Pro.PalmSpring",
+              "alias": "棕榈泉",
+              "specs": "2C/2G/40G/2T@2Gbps",
+              "note": "超量限速 4Mbps 无限流量",
+              "price": "100.00",
+              "cycle": "年"
+            },
+            {
+              "name": "LAX.Pro.Irvine",
+              "alias": "尔湾",
+              "specs": "2C/2G/40G/3T@5Gbps",
+              "note": "超量限速 4Mbps 无限流量",
+              "price": "159.00",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "Eyeball",
+          "note": "CMIN2 / 9929",
+          "testUrl": "https://LAeb.dmittea.com",
+          "children": [
+            {
+              "name": "LAX.EB.INTRO",
+              "specs": "1C/1G/10G/500G@1Gbps",
+              "note": "超量限速 2Mbps 无限流量",
+              "price": "29.90",
+              "cycle": "年"
+            },
+            {
+              "name": "LAX.EB.WEE",
+              "specs": "1C/1G/20G/1000G@1Gbps",
+              "note": "超量限速 2Mbps 无限流量",
+              "price": "39.90",
+              "cycle": "年"
+            },
+            {
+              "name": "LAX.EB.CORONA",
+              "specs": "1C/1G/20G/2000G@2Gbps",
+              "note": "超量限速 2Mbps 无限流量",
+              "price": "49.90",
+              "cycle": "年"
+            },
+            {
+              "name": "LAX.EB.FONTANA",
+              "specs": "2C/2G/40G/4T@4Gbps",
+              "note": "超量限速 4Mbps 无限流量",
+              "price": "100.00",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "T1",
+          "note": "普通线路 · 国内无优化",
+          "testUrl": "https://laT1.dmittea.com",
+          "children": [
+            {
+              "name": "LAX.T1.WEE",
+              "specs": "1C/1G/20G/1T@4Gbps",
+              "note": "超量限速 100Mbps 无限流量",
+              "price": "36.90",
+              "cycle": "年",
+              "stock": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "日本",
+      "note": "东京 · 亚洲优化",
+      "children": [
+        {
+          "name": "Premium (Pro)",
+          "note": "三网 CN2GIA 亚洲顶级线路",
+          "children": [
+            {
+              "name": "TYO.Pro.Shinagawa",
+              "alias": "品川",
+              "specs": "1C/2G/60G/800G@0.5Gbps",
+              "price": "239.99",
+              "wasPrice": "199",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "Eyeball",
+          "note": "CMI",
+          "children": [
+            {
+              "name": "TYO.EB.WEE",
+              "specs": "1C/1G/20G/450G@0.5Gbps",
+              "price": "155.00",
+              "cycle": "年"
+            },
+            {
+              "name": "TYO.EB.Ginza",
+              "alias": "银座",
+              "specs": "1C/1G/20G/1000G@1Gbps",
+              "price": "189.90",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "T1",
+          "note": "普通线路 · 国内无优化",
+          "testUrl": "https://jpT1.dmittea.com",
+          "children": [
+            {
+              "name": "TYO.T1.WEE",
+              "specs": "1C/1G/20G/1T@4Gbps",
+              "note": "超量限速 50Mbps 无限流量",
+              "price": "36.90",
+              "cycle": "年"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "香港",
+      "note": "三网优化",
+      "children": [
+        {
+          "name": "Premium (Pro)",
+          "note": "三网 CN2GIA 亚洲顶级线路",
+          "children": [
+            {
+              "name": "HKG.Pro.MongKok",
+              "alias": "旺角",
+              "specs": "1C/1G/20G/300G@150Mbps",
+              "price": "149.90",
+              "cycle": "年"
+            },
+            {
+              "name": "HKG.Pro.Nathan",
+              "alias": "弥敦道-隐藏款",
+              "specs": "1C/1G/20G/450G@300Mbps",
+              "price": "178.80",
+              "cycle": "年"
+            },
+            {
+              "name": "HKG.Pro.TsuenWan",
+              "alias": "荃湾",
+              "specs": "1C/1G/40G/500G@500Mbps",
+              "price": "259.90",
+              "cycle": "年"
+            },
+            {
+              "name": "HKG.Pro.VICTORIA",
+              "alias": "维多利亚",
+              "specs": "1C/2G/60G/800G@500Mbps",
+              "price": "298.88",
+              "cycle": "年"
+            },
+            {
+              "name": "HKG.Pro.LOKMACHAU",
+              "alias": "落马洲",
+              "specs": "2C/2G/80G/1T@500Mbps",
+              "price": "358.88",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "Eyeball",
+          "note": "CMI",
+          "children": [
+            {
+              "name": "HK.EB.WEEv2",
+              "specs": "1C/1G/20G/450G/500Mbps",
+              "price": "179.90",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "T1",
+          "note": "普通线路 · 国内无优化",
+          "testUrl": "https://hkT1.dmittea.com",
+          "children": [
+            {
+              "name": "HKG.T1.WEE",
+              "specs": "1C/1G/20G/1T@4Gbps",
+              "note": "超量限速 50Mbps 无限流量",
+              "price": "36.90",
+              "cycle": "年",
+              "stock": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

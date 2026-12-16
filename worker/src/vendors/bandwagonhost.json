@@ -1,0 +1,146 @@
+{
+  "slug": "bandwagonhost",
+  "name": "搬瓦工特价机器汇总",
+  "site": "https://bwh91.com",
+  "updatedAt": "2026-10-17",
+  "children": [
+    {
+      "name": "美西",
+      "children": [
+        {
+          "name": "DC99机房",
+          "note": "线路保证：电信、联通 CN2GIA，移动去回 CMIN2 · 同机房可随时升级",
+          "children": [
+            {
+              "name": "Mini Box",
+              "specs": "1C/500MB/10G/500G@1Gbps",
+              "price": "29",
+              "currency": "$",
+              "cycle": "年"
+            },
+            {
+              "name": "Bigger Box",
+              "specs": "1C/1G/20G/1000G@1Gbps",
+              "price": "36",
+              "currency": "$",
+              "cycle": "年"
+            },
+            {
+              "name": "Power Box",
+              "specs": "1C/1.5G/30G/1500G@2.5Gbps",
+              "price": "45",
+              "currency": "$",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "DC1机房",
+          "note": "电信去回 CN2GIA，移动去回 CMIN2，联通去回 9929 · 目前已 3 网优化 · 同机房可随时升级",
+          "children": [
+            {
+              "name": "Biggerbox-Pro",
+              "specs": "1C/1G/20G/1000G@2.5Gbps",
+              "price": "39",
+              "currency": "$",
+              "cycle": "年"
+            },
+            {
+              "name": "Megabox-Pro",
+              "specs": "2C/2G/40G/2000G@2.5Gbps",
+              "price": "49",
+              "currency": "$",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "DC6/9机房",
+          "note": "E口 · 电信去回 CN2GIA，移动去回 CMIN2，联通去回 9929/CN2GIA · 同机房可随时升级",
+          "children": [
+            {
+              "name": "DC6",
+              "specs": "1C/1G/20G/1000G@2.5Gbps",
+              "price": "54",
+              "currency": "$",
+              "cycle": "年"
+            },
+            {
+              "name": "DC9",
+              "specs": "1C/768MB/15G/750G@1.5Gbps",
+              "price": "39",
+              "currency": "$",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "Mini鸡",
+          "note": "无国内优化线路 · 补货：stock.bwh91.com",
+          "children": [
+            {
+              "name": "Fremont",
+              "specs": "1C/1G/20G/1000G@1Gbps",
+              "price": "19",
+              "currency": "$",
+              "cycle": "年"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "荷兰",
+      "children": [
+        {
+          "name": "阿姆斯特丹 EUNL1",
+          "specs": "1C/1G/20G/1T@2.5Gbps",
+          "note": "线路保证：电信去回 CN2GIA、联通去回 9929、移动去回 CMIN2 · 目前已 3 网优化",
+          "price": "39",
+          "currency": "$",
+          "cycle": "年"
+        }
+      ]
+    },
+    {
+      "name": "日本",
+      "children": [
+        {
+          "name": "DC39",
+          "note": "线路保证 · CMI",
+          "children": [
+            {
+              "name": "SakuraBox",
+              "specs": "1C/1G/30G/500G@2.5Gbps",
+              "price": "79",
+              "currency": "$",
+              "cycle": "年"
+            },
+            {
+              "name": "V1",
+              "specs": "1C/1G/20G/500G@2.5Gbps",
+              "price": "79",
+              "currency": "$",
+              "cycle": "年"
+            },
+            {
+              "name": "V2",
+              "specs": "2C/2G/40G/1000G@5Gbps",
+              "price": "99",
+              "currency": "$",
+              "cycle": "年"
+            }
+          ]
+        },
+        {
+          "name": "JPOS1",
+          "specs": "1C/2G/40G/2T@2.5Gbps",
+          "note": "线路保证 · 软银",
+          "price": "79",
+          "currency": "$",
+          "cycle": "年"
+        }
+      ]
+    }
+  ]
+}

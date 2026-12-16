@@ -6,7 +6,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/index.mjs && node --check src/catalog-page.mjs"
+    "check": "node --check src/index.mjs && node --check src/catalog-page.mjs && node --check src/tree.mjs && node --check src/layout.mjs && node --check src/vendor-page.mjs && node --check src/editor-page.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.28.0"

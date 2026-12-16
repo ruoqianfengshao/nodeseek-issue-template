@@ -79,6 +79,31 @@ test('short public keywords use the vendor and model prefix indexes', async () =
   assert.deepEqual(calls[0].values, ['dm', 'dn', 'dm', 'dn', 3, 0]);
 });
 
+test('public keyword search rejects one-character terms without querying D1', async () => {
+  const calls = [];
+  const db = fakeDb(calls);
+
+  const response = await worker.fetch(new Request('https://keyword-too-short.test/v1/public/machine-configs?q=D'), { DB: db });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: '搜索关键词至少需要 2 个字符' });
+  assert.equal(calls.length, 0);
+});
+
+test('structured keyword search rejects one-character vendor or model terms', async () => {
+  const calls = [];
+  const db = fakeDb(calls);
+
+  const vendorResponse = await worker.fetch(new Request('https://search-too-short.test/v1/machine-configs/search?vendor=D&model=Pro'), { DB: db });
+  const modelResponse = await worker.fetch(new Request('https://search-too-short.test/v1/machine-configs/search?vendor=DMIT&model=P'), { DB: db });
+
+  assert.equal(vendorResponse.status, 400);
+  assert.equal(modelResponse.status, 400);
+  assert.deepEqual(await vendorResponse.json(), { error: '搜索关键词至少需要 2 个字符' });
+  assert.deepEqual(await modelResponse.json(), { error: '搜索关键词至少需要 2 个字符' });
+  assert.equal(calls.length, 0);
+});
+
 test('model search combines FTS with a prefix filter for a short model term', async () => {
   const calls = [];
   const db = fakeDb(calls, [row(1)]);

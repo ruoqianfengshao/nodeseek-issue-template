@@ -12,7 +12,9 @@ const SUBMITTED_RECORDS_LIMIT = 100;
 const PUBLIC_LIST_LIMIT = 50;
 const PUBLIC_CONTRIBUTOR_LIMIT = 10;
 const AGGREGATE_CACHE_TTL_SECONDS = 300;
+const MIN_KEYWORD_LENGTH = 2;
 const FTS_MIN_TERM_LENGTH = 3;
+const KEYWORD_TOO_SHORT_MESSAGE = `搜索关键词至少需要 ${MIN_KEYWORD_LENGTH} 个字符`;
 const aggregateCache = new Map();
 
 function text(value, maxLength = MAX_FIELD_LENGTH) {
@@ -188,17 +190,21 @@ async function search(request, env, url) {
   const model = url.searchParams.get('model')?.trim() || '';
   if (!vendor && !model) return json(request, { error: '请提供厂商或型号搜索条件' }, 400);
   if (vendor.length > MAX_FIELD_LENGTH || model.length > MAX_FIELD_LENGTH) return json(request, { error: '搜索条件过长' }, 400);
+  const normalizedVendor = vendor ? normalizeText(vendor) : '';
+  const normalizedModel = model ? normalizeText(model) : '';
+  if ([normalizedVendor, normalizedModel].some((value) => value && Array.from(value).length < MIN_KEYWORD_LENGTH)) {
+    return json(request, { error: KEYWORD_TOO_SHORT_MESSAGE }, 400);
+  }
   const ftsConditions = [];
   const conditions = [];
   const values = [];
-  const addTerm = (column, raw) => {
-    if (!raw) return;
-    const value = normalizeText(raw);
+  const addTerm = (column, value) => {
+    if (!value) return;
     if (Array.from(value).length >= FTS_MIN_TERM_LENGTH) ftsConditions.push(`${column} : ${ftsPhrase(value)}`);
     else addPrefixCondition(conditions, values, column, value);
   };
-  addTerm('normalized_vendor', vendor);
-  addTerm('normalized_model', model);
+  addTerm('normalized_vendor', normalizedVendor);
+  addTerm('normalized_model', normalizedModel);
   const ftsQuery = ftsConditions.length ? ftsConditions.join(' AND ') : null;
   const where = [...(ftsQuery ? ['machine_configs_fts MATCH ?'] : []), ...conditions];
   const from = ftsQuery
@@ -227,6 +233,9 @@ async function publicMachineConfigs(request, env, url) {
   const query = url.searchParams.get('q')?.trim() || '';
   if (query.length > MAX_FIELD_LENGTH) return json(request, { error: '搜索条件过长' }, 400);
   const normalizedQuery = query ? normalizeText(query) : '';
+  if (normalizedQuery && Array.from(normalizedQuery).length < MIN_KEYWORD_LENGTH) {
+    return json(request, { error: KEYWORD_TOO_SHORT_MESSAGE }, 400);
+  }
   const ftsQuery = normalizedQuery && Array.from(normalizedQuery).length >= FTS_MIN_TERM_LENGTH ? ftsPhrase(normalizedQuery) : null;
   const conditions = [];
   const values = [];

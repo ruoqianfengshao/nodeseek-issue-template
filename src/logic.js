@@ -1814,6 +1814,10 @@
       container.innerHTML = '<p class="nsit-catalog-empty">共享配置服务尚未配置。</p>';
       return;
     }
+    if (query && keywordLength(query) < 2) {
+      container.innerHTML = '<p class="nsit-catalog-empty">至少输入 2 个字符开始搜索。</p>';
+      return;
+    }
     container.innerHTML = '<p class="nsit-catalog-empty">正在加载机器配置…</p>';
     try {
       const controller = new AbortController();
@@ -1861,16 +1865,17 @@
   function searchBuyModelSuggestions(app) {
     const vendor = String(app.querySelector('[name="buyVendor"]')?.value || '').trim();
     const model = String(app.querySelector('[name="buyModel"]')?.value || '').trim();
-    const signature = `${vendor}\u0000${model}`;
+    const vendorQuery = keywordLength(vendor) >= 2 ? vendor : '';
+    const signature = `${vendorQuery}\u0000${model}`;
     clearTimeout(app._nsitBuyModelSearchTimer);
     app._nsitBuyModelSearchAbort?.abort();
     app._nsitBuyModelSearchSignature = signature;
-    if (!MACHINE_CATALOG_API_URL || !model) { closeBuyModelSuggestions(app); return; }
+    if (!MACHINE_CATALOG_API_URL || keywordLength(model) < 2) { closeBuyModelSuggestions(app); return; }
     app._nsitBuyModelSearchTimer = setTimeout(async () => {
       try {
         const controller = new AbortController();
         app._nsitBuyModelSearchAbort = controller;
-        const response = await fetch(catalogApiUrl('v1/machine-configs/search', { vendor, model }), { signal: controller.signal });
+        const response = await fetch(catalogApiUrl('v1/machine-configs/search', { vendor: vendorQuery, model }), { signal: controller.signal });
         const data = await response.json().catch(() => null);
         if (!response.ok) throw new Error(data?.error || `查询失败（HTTP ${response.status}）`);
         if (app._nsitBuyModelSearchSignature !== signature) return;
@@ -2404,6 +2409,10 @@
       if (String(value || '').trim()) url.searchParams.set(name, value);
     });
     return url.toString();
+  }
+
+  function keywordLength(value) {
+    return Array.from(String(value || '').trim()).length;
   }
 
   async function catalogRequest(path, options = {}) {
@@ -3106,6 +3115,10 @@
       container.innerHTML = '<p class="nsit-catalog-empty">共享配置服务尚未配置。</p>';
       return;
     }
+    if (query && keywordLength(query) < 2) {
+      container.innerHTML = '<p class="nsit-catalog-empty">至少输入 2 个字符开始搜索。</p>';
+      return;
+    }
     container.innerHTML = '<p class="nsit-catalog-empty">正在加载机器配置…</p>';
     try {
       const controller = new AbortController();
@@ -3259,6 +3272,10 @@
     }
     if (!MACHINE_CATALOG_API_URL) {
       container.innerHTML = '<p class="nsit-catalog-empty">共享配置服务尚未配置。</p>';
+      return;
+    }
+    if ((vendor && keywordLength(vendor) < 2) || (model && keywordLength(model) < 2)) {
+      container.innerHTML = '<p class="nsit-catalog-empty">厂商或型号关键词至少需要 2 个字符。</p>';
       return;
     }
     container.innerHTML = '<p class="nsit-catalog-empty">正在搜索…</p>';

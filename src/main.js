@@ -644,4 +644,15 @@
   syncRepliedComments();
 
   // 功能开关挂在油猴菜单里：编辑页、帖子页、列表页都能打开同一个设置框
-  if (typeof GM_registerMenuCommand === 'function') GM_registerMenuCommand('功能开关', () => openFeatureFlagDialog(featureFlagHost()));
+  if (typeof GM_registerMenuCommand === 'function') {
+    GM_registerMenuCommand('功能开关', () => openFeatureFlagDialog(featureFlagHost()));
+    // 手动填 NodeImage API Key：浏览器里 nodeimage.com 登录态失效时不用等重新登录；留空则清除。
+    GM_registerMenuCommand('设置 NodeImage API Key', () => {
+      const current = typeof GM_getValue === 'function' ? GM_getValue(NODEIMAGE_KEY, '') : '';
+      const input = window.prompt('填写 NodeImage API Key（留空则清除已保存的 Key）', current);
+      if (input === null) return;
+      const key = input.trim();
+      if (typeof GM_setValue === 'function') GM_setValue(NODEIMAGE_KEY, key);
+      window.alert(key ? 'NodeImage API Key 已保存。' : '已清除已保存的 NodeImage API Key。');
+    });
+  }

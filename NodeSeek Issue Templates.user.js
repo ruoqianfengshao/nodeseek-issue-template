@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeSeek Issue Templates
 // @namespace    https://www.nodeseek.com/
-// @version      1.4.53
+// @version      1.4.54
 // @description  在 NodeSeek 发帖或编辑帖页面用表单生成交易帖，并回填 Markdown 编辑器。
 // @author       vico
 // @updateURL    https://github.com/ruoqianfengshao/nodeseek-issue-template/releases/latest/download/NodeSeek.Issue.Templates.min.user.js
@@ -22,7 +22,7 @@
   'use strict';
 
 const APP_ID = 'nsit-app';
-  const VERSION = '1.4.53';
+  const VERSION = '1.4.54';
   const NODEIMAGE_KEY = 'nsit-nodeimage-api-key';
   const RUNTIME_KEY = '__nodeSeekIssueTemplatesRuntime__';
   const STORAGE_KEY = 'nsit-single-server-draft-v1';
@@ -293,7 +293,7 @@ function escapeHtml(value) {
     const control = (name) => inputMarkup(fieldsByName.get(name), 'nsit-form');
     const currencies = fieldsByName.get('currency')[4].map((value) => `<span data-nsit-picker-option="true" data-value="${escapeHtml(value)}">${escapeHtml(value)}</span>`).join('');
     const amountControl = `<label class="nsit-field nsit-field--renewalAmount"><span>续费金额 <small data-nsit-amount-cny>≈ ¥ ?</small></span><span class="nsit-amount-input"><span class="nsit-picker nsit-currency-picker" data-picker-name="currency"><input name="currency" form="nsit-form" value="USD 美元" required readonly aria-label="币种" data-nsit-picker-input="true" role="combobox" aria-autocomplete="none" aria-expanded="false"><button type="button" class="nsit-picker-toggle" aria-label="选择币种" aria-expanded="false"><i></i></button><span class="nsit-picker-menu">${currencies}</span></span><input name="renewalAmount" form="nsit-form" type="number" min="0" step="0.01" placeholder="0.00" required></span></label>`;
-    return `<div class="nsit-value-card"><div class="nsit-value-inputs nsit-value-row-one">${['renewalCycle', 'expiryDate', 'tradeDate'].map(control).join('')}</div><div class="nsit-value-inputs nsit-value-row-two">${amountControl}${control('askingPremium')}${control('askingPrice')}</div><div class="nsit-value-heading"><span>${remainingValueIcon()}剩余价值</span><span class="nsit-rate-value"><span>${exchangeRateIcon()}实时汇率：</span><strong data-nsit-rate>选择币种后加载</strong><button type="button" data-action="refresh-rate" title="刷新今日汇率">↻</button></span><span class="nsit-value-stats"><strong data-days>剩余 ? 天</strong><strong data-percent>周期占比 ?</strong><i class="nsit-title-progress" hidden><i data-progress></i></i></span></div><div class="nsit-value-result"><div><div class="nsit-value" data-nsit-value-output><small>¥</small>0.00</div></div><div class="nsit-price-preview" data-nsit-price-preview>填写预出价格后显示价格预览</div></div></div>`;
+    return `<div class="nsit-value-card"><div class="nsit-value-inputs nsit-value-row-one">${['renewalCycle', 'expiryDate', 'tradeDate'].map(control).join('')}</div><div class="nsit-value-inputs nsit-value-row-two">${amountControl}${control('askingPremium')}${control('askingPrice')}</div><div class="nsit-value-heading"><span>${remainingValueIcon()}剩余价值</span><span class="nsit-rate-value"><span>${exchangeRateIcon()}实时汇率：</span><strong data-nsit-rate>选择币种后加载</strong><button type="button" data-action="refresh-rate" title="刷新今日汇率">↻</button></span><span class="nsit-value-stats"><strong data-days>剩余 ? 天</strong><strong data-cycles>剩余周期 ?</strong><i class="nsit-title-progress" hidden><i data-progress></i></i></span></div><div class="nsit-value-result"><div><div class="nsit-value" data-nsit-value-output><small>¥</small>0.00</div></div><div class="nsit-price-preview" data-nsit-price-preview>填写预出价格后显示价格预览</div></div></div>`;
   }
 
   function machineTabsMarkup() {
@@ -358,7 +358,7 @@ function escapeHtml(value) {
               <div class="nsit-value-card nsit-calc-value-card">
                 <div class="nsit-value-inputs nsit-value-row-one">${cycle}<label class="nsit-field"><span>到期日期</span><input name="calcExpiryDate" type="date"></label><label class="nsit-field"><span>交易日期</span><input name="calcTradeDate" type="date" value="${today()}"></label></div>
                 <div class="nsit-value-inputs nsit-value-row-two"><label class="nsit-field nsit-field--renewalAmount"><span>续费金额</span><span class="nsit-amount-input">${calcCurrencyPickerMarkup('calcCurrency', 'USD 美元')}<input name="calcRenewalAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span></label><label class="nsit-field nsit-field--askingPremium"><span>预出溢价（人民币）</span><input name="calcAskingPremium" type="number" min="0" step="0.01" inputmode="decimal" placeholder="请输入溢价"></label><label class="nsit-field nsit-field--askingPrice"><span>预出总价（人民币）</span><input name="calcAskingPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="一口价"></label></div>
-                <div class="nsit-value-heading"><span>${remainingValueIcon()}剩余价值</span><span class="nsit-rate-value"><span>${exchangeRateIcon()}</span><strong data-nsit-calc-remaining-rate>汇率加载中…</strong><button type="button" data-action="refresh-calc-rate" title="刷新今日汇率">↻</button></span><span class="nsit-value-stats"><strong data-nsit-calc-remaining-days>剩余 ? 天</strong><strong data-nsit-calc-remaining-percent>周期占比 ?</strong><i class="nsit-calc-progress" hidden><i data-nsit-calc-remaining-progress></i></i></span></div>
+                <div class="nsit-value-heading"><span>${remainingValueIcon()}剩余价值</span><span class="nsit-rate-value"><span>${exchangeRateIcon()}</span><strong data-nsit-calc-remaining-rate>汇率加载中…</strong><button type="button" data-action="refresh-calc-rate" title="刷新今日汇率">↻</button></span><span class="nsit-value-stats"><strong data-nsit-calc-remaining-days>剩余 ? 天</strong><strong data-nsit-calc-remaining-cycles>剩余周期 ?</strong><i class="nsit-calc-progress" hidden><i data-nsit-calc-remaining-progress></i></i></span></div>
                 <div class="nsit-value-result"><div class="nsit-value"><small>¥</small><span data-nsit-calc-remaining-amount>0.00</span></div><div class="nsit-price-preview" data-nsit-calc-price-preview>预出价格可留空</div></div>
                 <div class="nsit-value-inputs nsit-calc-payback-fields"><label class="nsit-field nsit-field--calcPaybackPrice"><span>回本计算</span><span class="nsit-amount-input">${calcCurrencyPickerMarkup('calcPaybackCurrency', 'CNY 人民币')}<input name="calcPaybackPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="默认取续费价格"></span></label><label class="nsit-field nsit-field--calcPaybackCycle"><span>周期</span>${calcCyclePickerMarkup('calcPaybackCycle')}</label></div>
                 <div class="nsit-calc-payback-result" data-nsit-calc-payback-result><small data-nsit-calc-payback-detail>回本计算默认为续费价格</small><b data-nsit-calc-payback-verdict>—</b></div>
@@ -1376,16 +1376,30 @@ function formValues(app) {
     return result;
   }
 
+  // 剩余价值按周期折算：从到期日往前逐周期数，整周期记 1，最前面不足一个周期的按它所在周期的实际天数折算。
+  // 周期边界统一从原到期日按整倍数回推，避免月末日期（如 3-31）逐次回推时被 2 月的 28 号带偏。
   function calculation(values) {
     const expiry = parseDate(values.expiryDate);
     const trade = parseDate(values.tradeDate);
     const amount = Number(values.renewalAmount);
     const months = CYCLE_MONTHS[values.renewalCycle];
-    if (!expiry || !trade || !Number.isFinite(amount) || amount < 0) return null;
-    const cycleDays = months ? differenceInDays(expiry, addMonths(expiry, -months)) : 0;
-    if (!Number.isFinite(cycleDays) || cycleDays <= 0) return null;
+    if (!expiry || !trade || !Number.isFinite(amount) || amount < 0 || !months) return null;
     const daysLeft = differenceInDays(expiry, trade);
-    return { amount, cycleDays, daysLeft, percentage: Math.min(100, daysLeft / cycleDays * 100), value: amount * daysLeft / cycleDays };
+    let cycles = 0;
+    let end = expiry;
+    let start = addMonths(expiry, -months);
+    while (start.getTime() >= trade.getTime()) {
+      end = start;
+      cycles += 1;
+      start = addMonths(expiry, -(cycles + 1) * months);
+    }
+    const partial = differenceInDays(end, trade) / differenceInDays(end, start);
+    const cyclesLeft = cycles + partial;
+    return { amount, daysLeft, cycles, partial, cyclesLeft, value: amount * cyclesLeft };
+  }
+
+  function cyclesLeftText(result) {
+    return `${result.cyclesLeft.toFixed(2)} 个周期`;
   }
 
   function trafficMeasurement(value) {
@@ -1886,8 +1900,8 @@ function formValues(app) {
       values.renewalCycle,
     ].filter(Boolean).join(' / ');
     const detail = code === 'CNY'
-      ? `（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`
-      : ` = ${symbol}${result.value.toFixed(2)} × ${rate.toFixed(4)}（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`;
+      ? `（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`
+      : ` = ${symbol}${result.value.toFixed(2)} × ${rate.toFixed(4)}（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`;
     const lines = [
       renewal ? `- 续费金额 / 周期：${renewal}` : '',
       values.expiryDate ? `- 到期日期：${values.expiryDate}` : '',
@@ -1906,7 +1920,7 @@ function formValues(app) {
     const { values, code, rate, result, remaining } = state;
     const amount = app.querySelector('[data-nsit-calc-remaining-amount]');
     const days = app.querySelector('[data-nsit-calc-remaining-days]');
-    const percent = app.querySelector('[data-nsit-calc-remaining-percent]');
+    const cycles = app.querySelector('[data-nsit-calc-remaining-cycles]');
     const rateLine = app.querySelector('[data-nsit-calc-remaining-rate]');
     const progressTrack = app.querySelector('.nsit-calc-progress');
     const progress = app.querySelector('[data-nsit-calc-remaining-progress]');
@@ -1917,8 +1931,8 @@ function formValues(app) {
     if (rateLine) rateLine.textContent = calcRateText(app, code, rate);
     if (amount) amount.textContent = Number.isFinite(remaining) ? remaining.toFixed(2) : '—';
     if (days) days.textContent = result ? `剩余 ${result.daysLeft} 天` : '剩余 ? 天';
-    if (percent) percent.textContent = result ? `周期占比 ${result.percentage.toFixed(1)}%` : '周期占比 ?';
-    if (progress) progress.style.width = result ? `${result.percentage}%` : '0%';
+    if (cycles) cycles.textContent = result ? cyclesLeftText(result) : '剩余周期 ?';
+    if (progress) progress.style.width = result ? `${Math.min(100, result.cyclesLeft * 100)}%` : '0%';
     if (progressTrack) progressTrack.hidden = !result;
     if (preview) renderPricePreview(preview, effectiveCalcAskingPrice(values, remaining), parsePrice(values.askingPremium), remaining, '预出价格可留空');
     refreshCalcPayback(app, state);
@@ -2046,18 +2060,18 @@ function formValues(app) {
     const amountCny = app.querySelector('[data-nsit-amount-cny]');
     const output = app.querySelector('[data-nsit-value-output]');
     const days = app.querySelector('[data-days]');
-    const percent = app.querySelector('[data-percent]');
+    const cycles = app.querySelector('[data-cycles]');
     const progress = app.querySelector('[data-progress]');
     const progressTrack = app.querySelector('.nsit-title-progress');
     const amount = parsePrice(values.renewalAmount);
     amountCny.textContent = Number.isFinite(amount) && rate ? `≈ ¥${(amount * rate.rate).toFixed(2)}` : '≈ ¥ ?';
     if (!result) {
       output.innerHTML = '<small>¥</small>0.00';
-      days.textContent = '剩余 ? 天'; percent.textContent = '周期占比 ?'; progress.style.width = '0%'; progressTrack.hidden = true; progressTrack.classList.remove('is-visible');
+      days.textContent = '剩余 ? 天'; cycles.textContent = '剩余周期 ?'; progress.style.width = '0%'; progressTrack.hidden = true; progressTrack.classList.remove('is-visible');
       return;
     }
     output.innerHTML = rate ? `<small>¥</small>${(result.value * rate.rate).toFixed(2)}` : '<small>¥</small>—';
-    days.textContent = `剩余 ${result.daysLeft} 天`; percent.textContent = `周期占比 ${result.percentage.toFixed(1)}%`; progress.style.width = `${result.percentage}%`;
+    days.textContent = `剩余 ${result.daysLeft} 天`; cycles.textContent = cyclesLeftText(result); progress.style.width = `${Math.min(100, result.cyclesLeft * 100)}%`;
     const wasHidden = progressTrack.hidden;
     progressTrack.hidden = false;
     if (wasHidden) { progressTrack.classList.remove('is-visible'); void progressTrack.offsetWidth; progressTrack.classList.add('is-visible'); }
@@ -2182,8 +2196,8 @@ function formValues(app) {
         const renewal = `${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} / ${values.renewalCycle || '—'}`;
         const rateText = values.currency === 'CNY' ? '今日汇率 · 人民币' : `今日汇率 · ${rate.rate.toFixed(4)}`;
         const dateText = `${seasonName} · ${values.tradeDate || '—'}`;
-        const progressText = `${result.daysLeft} / ${result.cycleDays} 天 · ${result.percentage.toFixed(1)}%`;
-        const filledPixels = Math.max(0, Math.min(10, Math.round(result.percentage / 10)));
+        const progressText = `${result.daysLeft} 天 · ${cyclesLeftText(result)}`;
+        const filledPixels = Math.max(0, Math.min(10, Math.round(Math.min(100, result.cyclesLeft * 100) / 10)));
         context.drawImage(background, 0, 0, cardWidth, cardHeight + extra);
         context.beginPath(); context.roundRect(1.5, 1.5, 597, 272 + extra, 5); context.strokeStyle = '#714321'; context.lineWidth = 3; context.stroke();
         roundedBox(context, 17, 13, 566, 249 + extra, 5, 'rgba(255,243,210,.94)', '#70451f');
@@ -2211,8 +2225,8 @@ function formValues(app) {
         context.beginPath(); context.ellipse(65, 87, 7, 10, -0.28, 0, Math.PI * 2); context.fillStyle = '#8fca54'; context.fill(); context.strokeStyle = '#4b8a38'; context.lineWidth = 2; context.stroke();
         text(context, '剩余价值', 96, 94, `700 12px ${sans}`, '#876232');
         text(context, `¥${cny.toFixed(2)}`, 96, 126, `800 27px ${sans}`, '#9b5c19');
-        text(context, `${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} × ${result.daysLeft} 天`, 96, 146, `500 12px ${sans}`, '#80633e');
-        text(context, `÷ ${result.cycleDays} 天 = ${currencySymbol(values.currency)}${formatAmount(result.value)}`, 96, 163, `500 12px ${sans}`, '#80633e');
+        text(context, `${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} × ${result.cyclesLeft.toFixed(2)} 个周期`, 96, 146, `500 12px ${sans}`, '#80633e');
+        text(context, `= ${currencySymbol(values.currency)}${formatAmount(result.value)}`, 96, 163, `500 12px ${sans}`, '#80633e');
 
         roundedBox(context, 250, 68, 319, 64, 4, 'rgba(255,250,229,.80)', '#d6ac67');
         context.strokeStyle = '#e0c48e'; context.lineWidth = 1; context.beginPath(); context.moveTo(409.5, 69); context.lineTo(409.5, 131); context.stroke();
@@ -2340,9 +2354,9 @@ function formValues(app) {
         });
         box(context, 24, 159, 264, 34, 12, 'rgba(255,255,255,.13)');
         box(context, 300, 159, 276, 34, 12, 'rgba(255,255,255,.13)');
-        text(context, '剩余百分比', 37, 181, `700 12px ${sans}`, '#fff', 'left', 'rgba(7,42,67,.58)'); text(context, `${result.percentage.toFixed(1)}%`, 275, 181, `700 15px ${sans}`, '#fff069', 'right', 'rgba(80,50,0,.6)');
+        text(context, '剩余周期', 37, 181, `700 12px ${sans}`, '#fff', 'left', 'rgba(7,42,67,.58)'); text(context, cyclesLeftText(result), 275, 181, `700 15px ${sans}`, '#fff069', 'right', 'rgba(80,50,0,.6)');
         text(context, '今日汇率', 313, 181, `700 12px ${sans}`, '#fff', 'left', 'rgba(7,42,67,.58)'); text(context, rateText, 563, 181, `700 15px ${sans}`, '#91ffb2', 'right', 'rgba(0,74,37,.7)');
-        // 和上面「剩余百分比 / 今日汇率」同款半透明卡片：左图标 + 标签，值靠中，公式贴右。
+        // 和上面「剩余周期 / 今日汇率」同款半透明卡片：左图标 + 标签，值靠中，公式贴右。
         const customRow = (rowY, label, value, valueColor, detail, iconDraw) => {
           box(context, 24, rowY, 552, 42, 12, 'rgba(255,255,255,.13)');
           if (iconDraw) iconDraw(context, 45, rowY + 21);
@@ -2392,7 +2406,7 @@ function formValues(app) {
           ['续费金额 / 周期', renewal, '#d7bb82'],
           ['到期日期', values.expiryDate || '—', '#d7bb82'],
           ['剩余天数', `${result.daysLeft} 天`, '#f4f0df'],
-          ['剩余百分比', `${result.percentage.toFixed(1)}%`, '#f4f0df'],
+          ['剩余周期', cyclesLeftText(result), '#f4f0df'],
           ['今日汇率', rateText, '#6ac66f'],
         ];
         let previewTop = '未填写预出价格';
@@ -2499,7 +2513,7 @@ function formValues(app) {
     context.textAlign = 'right'; context.fillStyle = '#fff3d8'; context.font = `600 24px ${sans}`;
     context.fillText(`剩余 ${result.daysLeft} 天`, 1158, 55);
     context.fillStyle = '#bdc9da'; context.font = `400 20px ${sans}`;
-    context.fillText(`周期占比 ${result.percentage.toFixed(1)}%`, 1158, 87); context.textAlign = 'left';
+    context.fillText(cyclesLeftText(result), 1158, 87); context.textAlign = 'left';
 
     const info = [
       ['续费金额 / 周期', `${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} / ${values.renewalCycle || '—'}`],
@@ -2522,7 +2536,7 @@ function formValues(app) {
     context.fillStyle = '#d9961c'; context.font = `750 76px ${sans}`;
     context.fillText(`¥${cny.toFixed(2)}`, 60, 391);
     context.fillStyle = '#718096'; context.font = `500 18px ${sans}`;
-    context.fillText(`${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} × ${result.daysLeft} 天 ÷ ${result.cycleDays} 天 = ${currencySymbol(values.currency)}${result.value.toFixed(2)}`, 60, 438);
+    context.fillText(`${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} × ${result.cyclesLeft.toFixed(2)} 个周期 = ${currencySymbol(values.currency)}${result.value.toFixed(2)}`, 60, 438);
     context.fillStyle = '#95a3b8'; context.font = `400 18px ${sans}`;
     context.fillText(`汇率：1 ${currencyCode(values.currency) || values.currency || '—'} = ${rate.rate.toFixed(4)} CNY`, 60, 476);
 
@@ -2563,18 +2577,32 @@ function formValues(app) {
     return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('卡片生成失败')), 'image/png'));
   }
 
-  function nodeImageRequest(options) {
+  // stage 区分「取 API Key」和「上传图片」两步，报错文案和 401 后的处理才不会混在一起。
+  function nodeImageRequest(options, stage = 'upload') {
     if (typeof GM_xmlhttpRequest !== 'function') throw new Error('请在 Tampermonkey 中运行脚本以上传图片');
+    const label = stage === 'key' ? '获取 NodeImage API Key 失败' : '上传失败';
     return new Promise((resolve, reject) => {
-      GM_xmlhttpRequest({ ...options, withCredentials: true, responseType: 'json', onload: (response) => response.status === 200 ? resolve(response.response) : reject(Object.assign(new Error(`上传失败（HTTP ${response.status}）`), { status: response.status })), onerror: () => reject(new Error('图片上传网络错误')) });
+      GM_xmlhttpRequest({
+        ...options,
+        withCredentials: true,
+        responseType: 'json',
+        onload: (response) => response.status === 200 ? resolve(response.response) : reject(Object.assign(new Error(`${label}（HTTP ${response.status}）`), { status: response.status, stage })),
+        onerror: () => reject(Object.assign(new Error(stage === 'key' ? '获取 NodeImage API Key 网络错误' : '图片上传网络错误'), { stage })),
+      });
     });
   }
 
   async function getNodeImageApiKey(force = false) {
     const cached = !force && typeof GM_getValue === 'function' ? GM_getValue(NODEIMAGE_KEY, '') : '';
     if (cached) return cached;
-    const response = await nodeImageRequest({ method: 'GET', url: 'https://api.nodeimage.com/api/user/api-key', headers: { Accept: 'application/json' } });
-    if (!response?.api_key) throw new Error('请先登录 NodeImage 后重试');
+    let response;
+    try {
+      response = await nodeImageRequest({ method: 'GET', url: 'https://api.nodeimage.com/api/user/api-key', headers: { Accept: 'application/json' } }, 'key');
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) throw new Error('未获取到 NodeImage API Key，请在本浏览器重新登录 nodeimage.com 后重试');
+      throw error;
+    }
+    if (!response?.api_key) throw new Error('未获取到 NodeImage API Key，请在本浏览器重新登录 nodeimage.com 后重试');
     GM_setValue(NODEIMAGE_KEY, response.api_key);
     return response.api_key;
   }
@@ -2591,7 +2619,8 @@ function formValues(app) {
     try {
       response = await upload();
     } catch (error) {
-      if (error.status !== 401) throw error;
+      // 只有上传这一步 401 才可能是缓存的 Key 失效；取 Key 失败已提示重新登录，清 Key 再重试没有意义。
+      if (error.stage !== 'upload' || error.status !== 401) throw error;
       typeof GM_setValue === 'function' && GM_setValue(NODEIMAGE_KEY, '');
       response = await upload(true);
     }
@@ -3004,11 +3033,11 @@ function formValues(app) {
       const originalValue = `${currencySymbol(values.currency)}${result.value.toFixed(2)}`;
       const calculation = `¥${cnyValue.toFixed(2)}`;
       const detail = currencyCode(values.currency) === 'CNY'
-        ? `（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`
-        : ` = ${originalValue} × ${rate.rate.toFixed(4)}（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`;
+        ? `（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`
+        : ` = ${originalValue} × ${rate.rate.toFixed(4)}（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`;
       renewal.push(`- 剩余价值：${calculation}${detail}`);
     } else if (renewalFields.includes('remainingValue') && result) {
-      renewal.push(`- 剩余价值：${currencySymbol(values.currency)}${result.value.toFixed(2)}（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`);
+      renewal.push(`- 剩余价值：${currencySymbol(values.currency)}${result.value.toFixed(2)}（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`);
     }
     const askingPrice = effectiveAskingPrice(values, rate);
     if (Number.isFinite(askingPrice)) renewal.push(`- 预出价格：¥${askingPrice.toFixed(2)}（人民币）`);
@@ -6914,5 +6943,16 @@ function replyEditor() {
   syncRepliedComments();
 
   // 功能开关挂在油猴菜单里：编辑页、帖子页、列表页都能打开同一个设置框
-  if (typeof GM_registerMenuCommand === 'function') GM_registerMenuCommand('功能开关', () => openFeatureFlagDialog(featureFlagHost()));
+  if (typeof GM_registerMenuCommand === 'function') {
+    GM_registerMenuCommand('功能开关', () => openFeatureFlagDialog(featureFlagHost()));
+    // 手动填 NodeImage API Key：浏览器里 nodeimage.com 登录态失效时不用等重新登录；留空则清除。
+    GM_registerMenuCommand('设置 NodeImage API Key', () => {
+      const current = typeof GM_getValue === 'function' ? GM_getValue(NODEIMAGE_KEY, '') : '';
+      const input = window.prompt('填写 NodeImage API Key（留空则清除已保存的 Key）', current);
+      if (input === null) return;
+      const key = input.trim();
+      if (typeof GM_setValue === 'function') GM_setValue(NODEIMAGE_KEY, key);
+      window.alert(key ? 'NodeImage API Key 已保存。' : '已清除已保存的 NodeImage API Key。');
+    });
+  }
 })();

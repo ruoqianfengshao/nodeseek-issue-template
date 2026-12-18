@@ -366,16 +366,30 @@
     return result;
   }
 
+  // 剩余价值按周期折算：从到期日往前逐周期数，整周期记 1，最前面不足一个周期的按它所在周期的实际天数折算。
+  // 周期边界统一从原到期日按整倍数回推，避免月末日期（如 3-31）逐次回推时被 2 月的 28 号带偏。
   function calculation(values) {
     const expiry = parseDate(values.expiryDate);
     const trade = parseDate(values.tradeDate);
     const amount = Number(values.renewalAmount);
     const months = CYCLE_MONTHS[values.renewalCycle];
-    if (!expiry || !trade || !Number.isFinite(amount) || amount < 0) return null;
-    const cycleDays = months ? differenceInDays(expiry, addMonths(expiry, -months)) : 0;
-    if (!Number.isFinite(cycleDays) || cycleDays <= 0) return null;
+    if (!expiry || !trade || !Number.isFinite(amount) || amount < 0 || !months) return null;
     const daysLeft = differenceInDays(expiry, trade);
-    return { amount, cycleDays, daysLeft, percentage: Math.min(100, daysLeft / cycleDays * 100), value: amount * daysLeft / cycleDays };
+    let cycles = 0;
+    let end = expiry;
+    let start = addMonths(expiry, -months);
+    while (start.getTime() >= trade.getTime()) {
+      end = start;
+      cycles += 1;
+      start = addMonths(expiry, -(cycles + 1) * months);
+    }
+    const partial = differenceInDays(end, trade) / differenceInDays(end, start);
+    const cyclesLeft = cycles + partial;
+    return { amount, daysLeft, cycles, partial, cyclesLeft, value: amount * cyclesLeft };
+  }
+
+  function cyclesLeftText(result) {
+    return `${result.cyclesLeft.toFixed(2)} 个周期`;
   }
 
   function trafficMeasurement(value) {
@@ -876,8 +890,8 @@
       values.renewalCycle,
     ].filter(Boolean).join(' / ');
     const detail = code === 'CNY'
-      ? `（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`
-      : ` = ${symbol}${result.value.toFixed(2)} × ${rate.toFixed(4)}（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`;
+      ? `（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`
+      : ` = ${symbol}${result.value.toFixed(2)} × ${rate.toFixed(4)}（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`;
     const lines = [
       renewal ? `- 续费金额 / 周期：${renewal}` : '',
       values.expiryDate ? `- 到期日期：${values.expiryDate}` : '',
@@ -896,7 +910,7 @@
     const { values, code, rate, result, remaining } = state;
     const amount = app.querySelector('[data-nsit-calc-remaining-amount]');
     const days = app.querySelector('[data-nsit-calc-remaining-days]');
-    const percent = app.querySelector('[data-nsit-calc-remaining-percent]');
+    const cycles = app.querySelector('[data-nsit-calc-remaining-cycles]');
     const rateLine = app.querySelector('[data-nsit-calc-remaining-rate]');
     const progressTrack = app.querySelector('.nsit-calc-progress');
     const progress = app.querySelector('[data-nsit-calc-remaining-progress]');
@@ -907,8 +921,8 @@
     if (rateLine) rateLine.textContent = calcRateText(app, code, rate);
     if (amount) amount.textContent = Number.isFinite(remaining) ? remaining.toFixed(2) : '—';
     if (days) days.textContent = result ? `剩余 ${result.daysLeft} 天` : '剩余 ? 天';
-    if (percent) percent.textContent = result ? `周期占比 ${result.percentage.toFixed(1)}%` : '周期占比 ?';
-    if (progress) progress.style.width = result ? `${result.percentage}%` : '0%';
+    if (cycles) cycles.textContent = result ? cyclesLeftText(result) : '剩余周期 ?';
+    if (progress) progress.style.width = result ? `${Math.min(100, result.cyclesLeft * 100)}%` : '0%';
     if (progressTrack) progressTrack.hidden = !result;
     if (preview) renderPricePreview(preview, effectiveCalcAskingPrice(values, remaining), parsePrice(values.askingPremium), remaining, '预出价格可留空');
     refreshCalcPayback(app, state);
@@ -1036,18 +1050,18 @@
     const amountCny = app.querySelector('[data-nsit-amount-cny]');
     const output = app.querySelector('[data-nsit-value-output]');
     const days = app.querySelector('[data-days]');
-    const percent = app.querySelector('[data-percent]');
+    const cycles = app.querySelector('[data-cycles]');
     const progress = app.querySelector('[data-progress]');
     const progressTrack = app.querySelector('.nsit-title-progress');
     const amount = parsePrice(values.renewalAmount);
     amountCny.textContent = Number.isFinite(amount) && rate ? `≈ ¥${(amount * rate.rate).toFixed(2)}` : '≈ ¥ ?';
     if (!result) {
       output.innerHTML = '<small>¥</small>0.00';
-      days.textContent = '剩余 ? 天'; percent.textContent = '周期占比 ?'; progress.style.width = '0%'; progressTrack.hidden = true; progressTrack.classList.remove('is-visible');
+      days.textContent = '剩余 ? 天'; cycles.textContent = '剩余周期 ?'; progress.style.width = '0%'; progressTrack.hidden = true; progressTrack.classList.remove('is-visible');
       return;
     }
     output.innerHTML = rate ? `<small>¥</small>${(result.value * rate.rate).toFixed(2)}` : '<small>¥</small>—';
-    days.textContent = `剩余 ${result.daysLeft} 天`; percent.textContent = `周期占比 ${result.percentage.toFixed(1)}%`; progress.style.width = `${result.percentage}%`;
+    days.textContent = `剩余 ${result.daysLeft} 天`; cycles.textContent = cyclesLeftText(result); progress.style.width = `${Math.min(100, result.cyclesLeft * 100)}%`;
     const wasHidden = progressTrack.hidden;
     progressTrack.hidden = false;
     if (wasHidden) { progressTrack.classList.remove('is-visible'); void progressTrack.offsetWidth; progressTrack.classList.add('is-visible'); }
@@ -1172,8 +1186,8 @@
         const renewal = `${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} / ${values.renewalCycle || '—'}`;
         const rateText = values.currency === 'CNY' ? '今日汇率 · 人民币' : `今日汇率 · ${rate.rate.toFixed(4)}`;
         const dateText = `${seasonName} · ${values.tradeDate || '—'}`;
-        const progressText = `${result.daysLeft} / ${result.cycleDays} 天 · ${result.percentage.toFixed(1)}%`;
-        const filledPixels = Math.max(0, Math.min(10, Math.round(result.percentage / 10)));
+        const progressText = `${result.daysLeft} 天 · ${cyclesLeftText(result)}`;
+        const filledPixels = Math.max(0, Math.min(10, Math.round(Math.min(100, result.cyclesLeft * 100) / 10)));
         context.drawImage(background, 0, 0, cardWidth, cardHeight + extra);
         context.beginPath(); context.roundRect(1.5, 1.5, 597, 272 + extra, 5); context.strokeStyle = '#714321'; context.lineWidth = 3; context.stroke();
         roundedBox(context, 17, 13, 566, 249 + extra, 5, 'rgba(255,243,210,.94)', '#70451f');
@@ -1201,8 +1215,8 @@
         context.beginPath(); context.ellipse(65, 87, 7, 10, -0.28, 0, Math.PI * 2); context.fillStyle = '#8fca54'; context.fill(); context.strokeStyle = '#4b8a38'; context.lineWidth = 2; context.stroke();
         text(context, '剩余价值', 96, 94, `700 12px ${sans}`, '#876232');
         text(context, `¥${cny.toFixed(2)}`, 96, 126, `800 27px ${sans}`, '#9b5c19');
-        text(context, `${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} × ${result.daysLeft} 天`, 96, 146, `500 12px ${sans}`, '#80633e');
-        text(context, `÷ ${result.cycleDays} 天 = ${currencySymbol(values.currency)}${formatAmount(result.value)}`, 96, 163, `500 12px ${sans}`, '#80633e');
+        text(context, `${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} × ${result.cyclesLeft.toFixed(2)} 个周期`, 96, 146, `500 12px ${sans}`, '#80633e');
+        text(context, `= ${currencySymbol(values.currency)}${formatAmount(result.value)}`, 96, 163, `500 12px ${sans}`, '#80633e');
 
         roundedBox(context, 250, 68, 319, 64, 4, 'rgba(255,250,229,.80)', '#d6ac67');
         context.strokeStyle = '#e0c48e'; context.lineWidth = 1; context.beginPath(); context.moveTo(409.5, 69); context.lineTo(409.5, 131); context.stroke();
@@ -1330,9 +1344,9 @@
         });
         box(context, 24, 159, 264, 34, 12, 'rgba(255,255,255,.13)');
         box(context, 300, 159, 276, 34, 12, 'rgba(255,255,255,.13)');
-        text(context, '剩余百分比', 37, 181, `700 12px ${sans}`, '#fff', 'left', 'rgba(7,42,67,.58)'); text(context, `${result.percentage.toFixed(1)}%`, 275, 181, `700 15px ${sans}`, '#fff069', 'right', 'rgba(80,50,0,.6)');
+        text(context, '剩余周期', 37, 181, `700 12px ${sans}`, '#fff', 'left', 'rgba(7,42,67,.58)'); text(context, cyclesLeftText(result), 275, 181, `700 15px ${sans}`, '#fff069', 'right', 'rgba(80,50,0,.6)');
         text(context, '今日汇率', 313, 181, `700 12px ${sans}`, '#fff', 'left', 'rgba(7,42,67,.58)'); text(context, rateText, 563, 181, `700 15px ${sans}`, '#91ffb2', 'right', 'rgba(0,74,37,.7)');
-        // 和上面「剩余百分比 / 今日汇率」同款半透明卡片：左图标 + 标签，值靠中，公式贴右。
+        // 和上面「剩余周期 / 今日汇率」同款半透明卡片：左图标 + 标签，值靠中，公式贴右。
         const customRow = (rowY, label, value, valueColor, detail, iconDraw) => {
           box(context, 24, rowY, 552, 42, 12, 'rgba(255,255,255,.13)');
           if (iconDraw) iconDraw(context, 45, rowY + 21);
@@ -1382,7 +1396,7 @@
           ['续费金额 / 周期', renewal, '#d7bb82'],
           ['到期日期', values.expiryDate || '—', '#d7bb82'],
           ['剩余天数', `${result.daysLeft} 天`, '#f4f0df'],
-          ['剩余百分比', `${result.percentage.toFixed(1)}%`, '#f4f0df'],
+          ['剩余周期', cyclesLeftText(result), '#f4f0df'],
           ['今日汇率', rateText, '#6ac66f'],
         ];
         let previewTop = '未填写预出价格';
@@ -1489,7 +1503,7 @@
     context.textAlign = 'right'; context.fillStyle = '#fff3d8'; context.font = `600 24px ${sans}`;
     context.fillText(`剩余 ${result.daysLeft} 天`, 1158, 55);
     context.fillStyle = '#bdc9da'; context.font = `400 20px ${sans}`;
-    context.fillText(`周期占比 ${result.percentage.toFixed(1)}%`, 1158, 87); context.textAlign = 'left';
+    context.fillText(cyclesLeftText(result), 1158, 87); context.textAlign = 'left';
 
     const info = [
       ['续费金额 / 周期', `${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} / ${values.renewalCycle || '—'}`],
@@ -1512,7 +1526,7 @@
     context.fillStyle = '#d9961c'; context.font = `750 76px ${sans}`;
     context.fillText(`¥${cny.toFixed(2)}`, 60, 391);
     context.fillStyle = '#718096'; context.font = `500 18px ${sans}`;
-    context.fillText(`${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} × ${result.daysLeft} 天 ÷ ${result.cycleDays} 天 = ${currencySymbol(values.currency)}${result.value.toFixed(2)}`, 60, 438);
+    context.fillText(`${currencySymbol(values.currency)}${formatAmount(values.renewalAmount)} × ${result.cyclesLeft.toFixed(2)} 个周期 = ${currencySymbol(values.currency)}${result.value.toFixed(2)}`, 60, 438);
     context.fillStyle = '#95a3b8'; context.font = `400 18px ${sans}`;
     context.fillText(`汇率：1 ${currencyCode(values.currency) || values.currency || '—'} = ${rate.rate.toFixed(4)} CNY`, 60, 476);
 
@@ -1553,18 +1567,32 @@
     return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('卡片生成失败')), 'image/png'));
   }
 
-  function nodeImageRequest(options) {
+  // stage 区分「取 API Key」和「上传图片」两步，报错文案和 401 后的处理才不会混在一起。
+  function nodeImageRequest(options, stage = 'upload') {
     if (typeof GM_xmlhttpRequest !== 'function') throw new Error('请在 Tampermonkey 中运行脚本以上传图片');
+    const label = stage === 'key' ? '获取 NodeImage API Key 失败' : '上传失败';
     return new Promise((resolve, reject) => {
-      GM_xmlhttpRequest({ ...options, withCredentials: true, responseType: 'json', onload: (response) => response.status === 200 ? resolve(response.response) : reject(Object.assign(new Error(`上传失败（HTTP ${response.status}）`), { status: response.status })), onerror: () => reject(new Error('图片上传网络错误')) });
+      GM_xmlhttpRequest({
+        ...options,
+        withCredentials: true,
+        responseType: 'json',
+        onload: (response) => response.status === 200 ? resolve(response.response) : reject(Object.assign(new Error(`${label}（HTTP ${response.status}）`), { status: response.status, stage })),
+        onerror: () => reject(Object.assign(new Error(stage === 'key' ? '获取 NodeImage API Key 网络错误' : '图片上传网络错误'), { stage })),
+      });
     });
   }
 
   async function getNodeImageApiKey(force = false) {
     const cached = !force && typeof GM_getValue === 'function' ? GM_getValue(NODEIMAGE_KEY, '') : '';
     if (cached) return cached;
-    const response = await nodeImageRequest({ method: 'GET', url: 'https://api.nodeimage.com/api/user/api-key', headers: { Accept: 'application/json' } });
-    if (!response?.api_key) throw new Error('请先登录 NodeImage 后重试');
+    let response;
+    try {
+      response = await nodeImageRequest({ method: 'GET', url: 'https://api.nodeimage.com/api/user/api-key', headers: { Accept: 'application/json' } }, 'key');
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) throw new Error('未获取到 NodeImage API Key，请在本浏览器重新登录 nodeimage.com 后重试');
+      throw error;
+    }
+    if (!response?.api_key) throw new Error('未获取到 NodeImage API Key，请在本浏览器重新登录 nodeimage.com 后重试');
     GM_setValue(NODEIMAGE_KEY, response.api_key);
     return response.api_key;
   }
@@ -1581,7 +1609,8 @@
     try {
       response = await upload();
     } catch (error) {
-      if (error.status !== 401) throw error;
+      // 只有上传这一步 401 才可能是缓存的 Key 失效；取 Key 失败已提示重新登录，清 Key 再重试没有意义。
+      if (error.stage !== 'upload' || error.status !== 401) throw error;
       typeof GM_setValue === 'function' && GM_setValue(NODEIMAGE_KEY, '');
       response = await upload(true);
     }
@@ -1994,11 +2023,11 @@
       const originalValue = `${currencySymbol(values.currency)}${result.value.toFixed(2)}`;
       const calculation = `¥${cnyValue.toFixed(2)}`;
       const detail = currencyCode(values.currency) === 'CNY'
-        ? `（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`
-        : ` = ${originalValue} × ${rate.rate.toFixed(4)}（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`;
+        ? `（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`
+        : ` = ${originalValue} × ${rate.rate.toFixed(4)}（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`;
       renewal.push(`- 剩余价值：${calculation}${detail}`);
     } else if (renewalFields.includes('remainingValue') && result) {
-      renewal.push(`- 剩余价值：${currencySymbol(values.currency)}${result.value.toFixed(2)}（剩余 ${result.daysLeft} 天，${result.percentage.toFixed(1)}%）`);
+      renewal.push(`- 剩余价值：${currencySymbol(values.currency)}${result.value.toFixed(2)}（剩余 ${result.daysLeft} 天，${cyclesLeftText(result)}）`);
     }
     const askingPrice = effectiveAskingPrice(values, rate);
     if (Number.isFinite(askingPrice)) renewal.push(`- 预出价格：¥${askingPrice.toFixed(2)}（人民币）`);

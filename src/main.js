@@ -586,6 +586,8 @@
         trade: '违规交易/拼车，申请处理 @admin',
         beg: '赛博乞讨，申请处理 @admin',
         offtopic: '建政/搬运，不适合讨论，申请处理 @admin',
+        sensitive: '敏感信息发内版，申请处理 @admin',
+        spam: '恶意水贴，申请处理 @admin',
       }[button.dataset.nsitAdminCallAction];
       if (text) insertEditorText(app, text);
     });

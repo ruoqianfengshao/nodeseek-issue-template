@@ -584,7 +584,7 @@
   }
 
   function adminCallMarkup() {
-    return `<span class="nsit-admin-call" data-nsit-admin-call><button type="button" class="nsit-trigger nsit-admin-call-trigger" data-nsit-admin-call-action="admin" aria-haspopup="menu">呼叫管理</button><span class="nsit-admin-call-menu" role="menu"><button type="button" role="menuitem" data-nsit-admin-call-action="minus">-10+1</button><button type="button" role="menuitem" data-nsit-admin-call-action="ai">发现 AI</button></span></span>`;
+    return `<span class="nsit-admin-call" data-nsit-admin-call><button type="button" class="nsit-trigger nsit-admin-call-trigger" data-nsit-admin-call-action="admin" aria-haspopup="menu">呼叫管理</button><span class="nsit-admin-call-menu" role="menu"><button type="button" role="menuitem" data-nsit-admin-call-action="minus">-10+1</button><button type="button" role="menuitem" data-nsit-admin-call-action="ai">发现 AI</button><button type="button" role="menuitem" data-nsit-admin-call-action="ad">广告未发推广</button><button type="button" role="menuitem" data-nsit-admin-call-action="trade">违规交易/拼车</button><button type="button" role="menuitem" data-nsit-admin-call-action="beg">赛博乞讨</button><button type="button" role="menuitem" data-nsit-admin-call-action="offtopic">建政/搬运</button></span></span>`;
   }
 
   function createApp({ replyMode = false, adminCall = false } = {}) {

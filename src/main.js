@@ -582,6 +582,10 @@
         admin: '@admin',
         minus: '-10+1 @admin',
         ai: '发现 AI，申请击毙 @admin',
+        ad: '广告未发推广，申请处理 @admin',
+        trade: '违规交易/拼车，申请处理 @admin',
+        beg: '赛博乞讨，申请处理 @admin',
+        offtopic: '建政/搬运，不适合讨论，申请处理 @admin',
       }[button.dataset.nsitAdminCallAction];
       if (text) insertEditorText(app, text);
     });

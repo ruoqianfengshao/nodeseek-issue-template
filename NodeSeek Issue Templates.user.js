@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeSeek Issue Templates
 // @namespace    https://www.nodeseek.com/
-// @version      1.4.55
+// @version      1.4.56
 // @description  在 NodeSeek 发帖或编辑帖页面用表单生成交易帖，并回填 Markdown 编辑器。
 // @author       vico
 // @updateURL    https://github.com/ruoqianfengshao/nodeseek-issue-template/releases/latest/download/NodeSeek.Issue.Templates.min.user.js
@@ -22,7 +22,7 @@
   'use strict';
 
 const APP_ID = 'nsit-app';
-  const VERSION = '1.4.55';
+  const VERSION = '1.4.56';
   const NODEIMAGE_KEY = 'nsit-nodeimage-api-key';
   const RUNTIME_KEY = '__nodeSeekIssueTemplatesRuntime__';
   const STORAGE_KEY = 'nsit-single-server-draft-v1';
@@ -757,7 +757,7 @@ function escapeHtml(value) {
   }
 
   function adminCallMarkup() {
-    return `<span class="nsit-admin-call" data-nsit-admin-call><button type="button" class="nsit-trigger nsit-admin-call-trigger" data-nsit-admin-call-action="admin" aria-haspopup="menu">呼叫管理</button><span class="nsit-admin-call-menu" role="menu"><button type="button" role="menuitem" data-nsit-admin-call-action="minus">-10+1</button><button type="button" role="menuitem" data-nsit-admin-call-action="ai">发现 AI</button></span></span>`;
+    return `<span class="nsit-admin-call" data-nsit-admin-call><button type="button" class="nsit-trigger nsit-admin-call-trigger" data-nsit-admin-call-action="admin" aria-haspopup="menu">呼叫管理</button><span class="nsit-admin-call-menu" role="menu"><button type="button" role="menuitem" data-nsit-admin-call-action="minus">-10+1</button><button type="button" role="menuitem" data-nsit-admin-call-action="ai">发现 AI</button><button type="button" role="menuitem" data-nsit-admin-call-action="ad">广告未发推广</button><button type="button" role="menuitem" data-nsit-admin-call-action="trade">违规交易/拼车</button><button type="button" role="menuitem" data-nsit-admin-call-action="beg">赛博乞讨</button><button type="button" role="menuitem" data-nsit-admin-call-action="offtopic">建政/搬运</button></span></span>`;
   }
 
   function createApp({ replyMode = false, adminCall = false } = {}) {
@@ -6900,6 +6900,10 @@ function replyEditor() {
         admin: '@admin',
         minus: '-10+1 @admin',
         ai: '发现 AI，申请击毙 @admin',
+        ad: '广告未发推广，申请处理 @admin',
+        trade: '违规交易/拼车，申请处理 @admin',
+        beg: '赛博乞讨，申请处理 @admin',
+        offtopic: '建政/搬运，不适合讨论，申请处理 @admin',
       }[button.dataset.nsitAdminCallAction];
       if (text) insertEditorText(app, text);
     });

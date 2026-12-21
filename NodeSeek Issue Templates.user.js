@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeSeek Issue Templates
 // @namespace    https://www.nodeseek.com/
-// @version      1.4.54
+// @version      1.4.55
 // @description  在 NodeSeek 发帖或编辑帖页面用表单生成交易帖，并回填 Markdown 编辑器。
 // @author       vico
 // @updateURL    https://github.com/ruoqianfengshao/nodeseek-issue-template/releases/latest/download/NodeSeek.Issue.Templates.min.user.js
@@ -22,7 +22,7 @@
   'use strict';
 
 const APP_ID = 'nsit-app';
-  const VERSION = '1.4.54';
+  const VERSION = '1.4.55';
   const NODEIMAGE_KEY = 'nsit-nodeimage-api-key';
   const RUNTIME_KEY = '__nodeSeekIssueTemplatesRuntime__';
   const STORAGE_KEY = 'nsit-single-server-draft-v1';
@@ -36,7 +36,8 @@ const APP_ID = 'nsit-app';
   const FEATURE_FLAGS = [
     ['editorTemplates', '出鸡模板', '发帖 / 回帖编辑器里的「出🐔模板」入口'],
     ['buyTemplate', '收鸡模板', '编辑器里的「收🐔模板」入口'],
-    ['calculator', '剩余价值计算', '回帖 / 私信编辑器里的计算器入口'],
+    ['calculator', '价值计算', '回帖 / 私信编辑器里的计算器入口'],
+    ['adminCall', '呼叫管理', '回帖编辑器里的「呼叫管理」下拉入口'],
     ['lucky', '抽奖配置', '编辑器里的「抽奖配置」入口'],
     ['luckyNotify', '抽奖与中奖通知', '个人统计里的「抽奖 / 中奖」入口，以及帖子的开奖公告按钮'],
     ['tradeStatus', '交易状态', '帖子页 #0 楼旁的「已出 / 已收」按钮'],
@@ -412,7 +413,6 @@ function escapeHtml(value) {
     ].map(([value, label, placeholder], index) => `<label class="nsit-buy-price-option"><input type="radio" name="buyPriceMode" value="${value}" tabindex="0"${index === 0 ? ' checked' : ''}><span>${label}</span>${placeholder ? `<input type="text" name="buyPriceValue-${value}" inputmode="decimal" placeholder="${placeholder}" aria-label="${label}${placeholder}">` : ''}<em>${value === 'discount' ? '折收' : value === 'remainingValue' || value === 'offer' ? '' : '收'}</em></label>`).join('');
     const tags = BUY_PRESET_TAGS.map((label) => `<label class="nsit-tag nsit-tag--${BUY_TAG_GROUPS[label]}"><input type="checkbox" name="buyTags" value="${label}" data-buy-tag-group="${BUY_TAG_GROUPS[label]}"><span>${label}</span></label>`).join('');
     return `
-      <button type="button" class="nsit-trigger nsit-buy-trigger" aria-haspopup="dialog">收🐔模板</button>
       <div class="nsit-buy-modal" aria-hidden="true">
         <section class="nsit-buy-shell" role="dialog" aria-modal="true" aria-label="收鸡帖模板">
           <header class="nsit-head"><div class="nsit-head-copy"><h2>收鸡</h2>${starNoteMarkup()}</div><div><button type="button" class="nsit-personalization-trigger" data-action="open-buy-personalization">${personalizationIconMarkup()}<span>个性化设置</span></button><i class="nsit-head-divider" aria-hidden="true"></i><button type="button" class="nsit-close" data-action="close-buy" aria-label="关闭收鸡表单" title="关闭">×</button></div></header>
@@ -752,7 +752,15 @@ function escapeHtml(value) {
     `);
   }
 
-  function createApp({ replyMode = false } = {}) {
+  function editorSegmentMarkup(replyMode) {
+    return `<span class="nsit-editor-segment"><button type="button" class="nsit-trigger" aria-haspopup="dialog">出🐔</button><button type="button" class="nsit-trigger nsit-buy-trigger" aria-haspopup="dialog">收🐔</button>${replyMode ? '<button type="button" class="nsit-trigger nsit-calc-trigger" aria-haspopup="dialog">价值计算</button>' : ''}</span>`;
+  }
+
+  function adminCallMarkup() {
+    return `<span class="nsit-admin-call" data-nsit-admin-call><button type="button" class="nsit-trigger nsit-admin-call-trigger" data-nsit-admin-call-action="admin" aria-haspopup="menu">呼叫管理</button><span class="nsit-admin-call-menu" role="menu"><button type="button" role="menuitem" data-nsit-admin-call-action="minus">-10+1</button><button type="button" role="menuitem" data-nsit-admin-call-action="ai">发现 AI</button></span></span>`;
+  }
+
+  function createApp({ replyMode = false, adminCall = false } = {}) {
     const app = document.createElement('aside');
     app.id = APP_ID;
     app.dataset.nsitVersion = VERSION;
@@ -807,7 +815,7 @@ function escapeHtml(value) {
         #${APP_ID} .nsit-buy-shell{width:min(1180px,100%)}#${APP_ID} .nsit-buy-body{grid-template-columns:260px minmax(0,1fr)}#${APP_ID} .nsit-buy-form{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,.85fr);min-height:0;overflow:hidden;padding:0}#${APP_ID} .nsit-buy-main,#${APP_ID} .nsit-buy-side{min-width:0;min-height:0;overflow:auto;padding:0 18px 12px;box-shadow:inset 0 7px 9px -12px var(--nsit-shadow-soft-7)}#${APP_ID} .nsit-buy-side{border-left:1px solid var(--nsit-line);background:var(--nsit-sunken)}#${APP_ID} .nsit-buy-side .nsit-buy-contact-grid{grid-template-columns:1fr}#${APP_ID} .nsit-buy-side .nsit-buy-tags-field{grid-column:auto}#${APP_ID} .nsit-buy-main .nsit-buy-price-options{grid-template-columns:repeat(2,minmax(0,1fr))}#${APP_ID} .nsit-buy-main .nsit-currency-picker{width:132px}#${APP_ID} [data-nsit-buy-personalization-body]{display:flex;flex:1 1 0;min-height:0;overflow:hidden}#${APP_ID} [data-nsit-buy-personalization-body] .nsit-personalization-content{align-content:start;grid-auto-rows:max-content}#${APP_ID} [data-nsit-buy-personalization-body] .nsit-title-field-order{min-height:240px;max-height:330px}@media(max-width:760px){#${APP_ID} .nsit-buy-form{grid-template-columns:1fr;overflow:visible}#${APP_ID} .nsit-buy-main,#${APP_ID} .nsit-buy-side{overflow:visible}#${APP_ID} .nsit-buy-side{border-top:1px solid var(--nsit-line);border-left:0}}
     `;
     injectStyles(`${styles}\n${modelSuggestionStyles}\n#${APP_ID} .nsit-buy-shell{--nsit-accent:var(--nsit-info)}#${APP_ID} .nsit-buy-shell .nsit-head{background:linear-gradient(110deg,var(--nsit-head-from-2),var(--nsit-info-soft))}#${APP_ID} .nsit-buy-shell .nsit-star-note a,#${APP_ID} .nsit-buy-shell .nsit-personalization-trigger{color:var(--nsit-info)}#${APP_ID} .nsit-buy-shell .nsit-personalization-trigger:hover{background:var(--nsit-info-soft);color:var(--nsit-info-ink)}#${APP_ID} .nsit-buy-shell button:hover{border-color:var(--nsit-info);color:var(--nsit-info-ink)}#${APP_ID} .nsit-buy-shell button.nsit-primary,#${APP_ID} .nsit-buy-shell button.nsit-primary:hover{border-color:var(--nsit-info);background:var(--nsit-info);color:var(--nsit-on-accent)}#${APP_ID} .nsit-buy-shell button.nsit-primary:hover{background:var(--nsit-info-ink)}#${APP_ID} .nsit-buy-shell input:not([type="radio"]):focus,#${APP_ID} .nsit-buy-shell textarea:focus{border-color:var(--nsit-info);box-shadow:0 0 0 3px var(--nsit-info-ring)}#${APP_ID} .nsit-buy-personalization-modal{--nsit-accent:var(--nsit-info)}#${APP_ID} .nsit-buy-personalization-modal button:hover{border-color:var(--nsit-info);color:var(--nsit-info-ink)}#${APP_ID} .nsit-buy-personalization-modal button.nsit-primary{border-color:var(--nsit-info);background:var(--nsit-info);color:var(--nsit-on-accent)}#${APP_ID} .nsit-buy-personalization-modal button.nsit-primary:hover{background:var(--nsit-info-ink)}#${APP_ID} .nsit-buy-personalization-modal input:focus{border-color:var(--nsit-info);box-shadow:0 0 0 3px var(--nsit-info-ring)}#${APP_ID} .nsit-buy-personalization-modal .nsit-title-preview{border-color:var(--nsit-info-line-2);background:var(--nsit-info-soft);color:var(--nsit-info-ink)}#${APP_ID} .nsit-buy-personalization-modal .nsit-tag--transfer input:checked+span{border-color:var(--nsit-tag-transfer-line);background:var(--nsit-tag-transfer-soft);color:var(--nsit-tag-transfer-ink)}#${APP_ID} .nsit-buy-price-option{justify-self:start;background:transparent!important;text-align:left}#${APP_ID} .nsit-buy-price-option:has(input[type="radio"]:checked){background:transparent!important;color:var(--nsit-info-ink)}#${APP_ID} .nsit-buy-price{gap:5px}#${APP_ID} .nsit-buy-price-option input[type="radio"]{appearance:auto;width:15px;height:15px;border:initial;border-radius:initial;background:initial;accent-color:var(--nsit-info);box-shadow:none}#${APP_ID} .nsit-buy-price-option input[type="radio"]:checked{background:initial}#${APP_ID} .nsit-buy-price-option input[name^="buyPriceValue-"]{height:30px;border:0;border-bottom:1px solid var(--nsit-knob-off);border-radius:0;background:transparent;box-shadow:none;font-size:14px}#${APP_ID} .nsit-buy-price-option>span,#${APP_ID} .nsit-buy-price-option>em{display:flex;align-items:center;height:30px;line-height:30px}#${APP_ID} .nsit-buy-price-option input[name^="buyPriceValue-"]::placeholder{font-size:14px}#${APP_ID} .nsit-buy-price-option input[name^="buyPriceValue-"]:focus{border:0;border-bottom:1px solid var(--nsit-info);box-shadow:none}#${APP_ID} .nsit-buy-price-option input[type="radio"]:focus{outline:0;box-shadow:none}#${APP_ID} .nsit-buy-price-option:has(input[type="radio"]:checked)>span,#${APP_ID} .nsit-buy-price-option:has(input[type="radio"]:checked)>em,#${APP_ID} .nsit-buy-price-option:has(input[type="radio"]:checked) input[name^="buyPriceValue-"]{color:var(--nsit-info-ink);background:transparent;box-shadow:none}#${APP_ID} .nsit-buy-price-option:has(input[type="radio"]:checked) input[name^="buyPriceValue-"]{border:0;border-bottom:1px solid var(--nsit-info)}#${APP_ID} .nsit-buy-contact-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#${APP_ID} .nsit-buy-tags-field{grid-column:span 3}#${APP_ID} .nsit-buy-catalog>label{margin:6px 0;padding:0 10px}#${APP_ID} .nsit-buy-contact-grid+.nsit-buy-grid{margin-top:10px}#${APP_ID} .nsit-buy-shell .nsit-actions{margin-left:auto}`);
-    injectStyles(`.message-input .mde-toolbar>#${APP_ID} .nsit-trigger{align-self:center;flex:none;margin:0 4px 0 0;white-space:nowrap}.message-input .mde-toolbar>#${APP_ID} .nsit-trigger:first-child{margin-left:auto}`);
+    injectStyles(`.message-input .mde-toolbar>#${APP_ID} .nsit-editor-segment{align-self:center;flex:none;margin:0 4px 0 auto;white-space:nowrap}.message-input .mde-toolbar>#${APP_ID} .nsit-editor-segment>.nsit-trigger{margin:0}`);
     injectStyles(`#${APP_ID} .nsit-tag--contact input:checked+span{border-color:var(--nsit-tag-contact-line);background:var(--nsit-tag-contact-soft);color:var(--nsit-tag-contact-ink)}`);
     injectStyles(featureFlagStyles());
     injectStyles(`#${APP_ID} .nsit-trigger.nsit-calc-trigger{border-color:var(--nsit-ok-line);background:var(--nsit-ok-soft);color:var(--nsit-ok-ink)}#${APP_ID} .nsit-trigger.nsit-calc-trigger:hover{border-color:var(--nsit-ok);background:var(--nsit-ok);color:var(--nsit-on-accent)}#${APP_ID} .nsit-calc-modal{display:none;position:fixed;z-index:2147483647;inset:0;overflow:auto;padding:28px 16px;background:var(--nsit-scrim)}#${APP_ID}.nsit-calc-open .nsit-calc-modal{display:grid;place-items:center}#${APP_ID} .nsit-calc-dialog{display:flex;flex-direction:column;width:min(1180px,100%);max-height:calc(100vh - 56px);border:1px solid var(--nsit-line);border-radius:12px;background:var(--nsit-surface);box-shadow:0 20px 60px var(--nsit-shadow-2);overflow:hidden}#${APP_ID} .nsit-calc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:12px 18px;border-bottom:1px solid var(--nsit-line);background:linear-gradient(110deg,var(--nsit-head-from),var(--nsit-accent-soft))}#${APP_ID} .nsit-calc-head-copy{display:flex;align-items:baseline;gap:9px;min-width:0}#${APP_ID} .nsit-calc-head-copy h3{font-size:16px}#${APP_ID} .nsit-calc-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0;overflow:auto}#${APP_ID} .nsit-calc-panel{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px 18px}#${APP_ID} .nsit-calc-panel+.nsit-calc-panel{border-left:1px solid var(--nsit-line)}#${APP_ID} .nsit-calc-panel h4{margin:0;color:var(--nsit-ink);font-size:15px}#${APP_ID} .nsit-calc-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}#${APP_ID} .nsit-calc-panel-head button{width:auto;height:auto;margin:0;padding:0;border:0;background:transparent;color:var(--nsit-ok-ink);font-size:16px;line-height:1;cursor:pointer}#${APP_ID} .nsit-calc-hint{margin:0;color:var(--nsit-muted);font-size:12px}#${APP_ID} .nsit-calc-value-card{margin:0}#${APP_ID} .nsit-calc-value-card .nsit-value-row-two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr)}#${APP_ID} .nsit-calc-value-card .nsit-value-heading{flex-wrap:wrap;gap:6px 10px}#${APP_ID} .nsit-calc-value-card .nsit-value-heading>span:first-child{white-space:nowrap}#${APP_ID} .nsit-calc-value-card .nsit-rate-value{order:3;width:100%;margin-right:0}#${APP_ID} .nsit-calc-value-card .nsit-value-heading>.nsit-rate-value strong{font-size:12px}#${APP_ID} .nsit-calc-value-card .nsit-value-stats strong{font-size:13px}#${APP_ID} .nsit-calc-value-card .nsit-value{font-size:30px}#${APP_ID} .nsit-calc-value-card .nsit-value-result .nsit-price-preview{font-size:15px}#${APP_ID} .nsit-calc-value-card .nsit-price-preview b{font-size:24px}#${APP_ID} .nsit-calc-progress{display:block;flex:none;width:62px;height:6px;overflow:hidden;border-radius:999px;background:var(--nsit-progress-track)}#${APP_ID} .nsit-calc-progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--nsit-progress-from),var(--nsit-progress-to));transition:width .15s ease}#${APP_ID} .nsit-calc-rates{display:grid;gap:10px}#${APP_ID} .nsit-calc-rate-row{display:grid;grid-template-columns:24px 132px 166px minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:var(--nsit-raised)}#${APP_ID} .nsit-calc-rate-row .nsit-picker input{padding:6px 26px 6px 8px;font-size:13px}#${APP_ID} .nsit-calc-rate-row .nsit-picker-toggle{right:5px;width:16px;height:16px}#${APP_ID} .nsit-calc-rate-row .nsit-picker-toggle i{width:14px;height:14px;background-size:14px 14px}#${APP_ID} .nsit-calc-rate-row .nsit-calc-rate-amount{padding:6px 8px;text-align:right;font-size:15px;font-weight:650}#${APP_ID} .nsit-calc-rate-remove{display:grid;place-items:center;width:24px;height:24px;margin:0;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--nsit-muted);cursor:pointer}#${APP_ID} .nsit-calc-rate-remove:hover{color:var(--nsit-danger)}#${APP_ID} .nsit-calc-rate-remove svg{width:20px;height:20px;fill:currentColor}#${APP_ID} .nsit-calc-rate-gap{display:block}#${APP_ID} .nsit-calc-rate-line{min-width:0;overflow:hidden;color:var(--nsit-muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}#${APP_ID} .nsit-calc-add{border-style:dashed;color:var(--nsit-ok-ink)}#${APP_ID} .nsit-calc-insert{padding:8px 10px;border:1px dashed var(--nsit-line-strong);border-radius:8px;background:var(--nsit-sunken);color:var(--nsit-muted-2);font-size:13px;line-height:1.5;word-break:break-all}#${APP_ID} .nsit-calc-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:none;border-top:1px solid var(--nsit-line);background:var(--nsit-surface);box-shadow:0 -8px 18px var(--nsit-shadow-soft-6)}#${APP_ID} .nsit-calc-foot-cell{display:flex;justify-content:flex-end;padding:12px 18px}#${APP_ID} .nsit-calc-foot-cell+.nsit-calc-foot-cell{border-left:1px solid var(--nsit-line)}#${APP_ID} .nsit-calc-status{grid-column:1/-1;padding:0 18px;color:var(--nsit-muted);font-size:13px;text-align:right}#${APP_ID} .nsit-calc-status:empty{display:none}#${APP_ID} .nsit-calc-status:not(:empty){padding-bottom:12px}@media(max-width:1080px){#${APP_ID} .nsit-calc-body{grid-template-columns:1fr}#${APP_ID} .nsit-calc-panel+.nsit-calc-panel{border-top:1px solid var(--nsit-line);border-left:0}#${APP_ID} .nsit-calc-foot{grid-template-columns:1fr}#${APP_ID} .nsit-calc-foot-cell+.nsit-calc-foot-cell{border-top:1px solid var(--nsit-line);border-left:0}}`);
@@ -817,9 +825,11 @@ function escapeHtml(value) {
     injectStyles(`#${APP_ID} .nsit-calc-dialog:not([data-nsit-convert="open"]) .nsit-calc-foot{grid-template-columns:1fr}#${APP_ID} .nsit-calc-dialog:not([data-nsit-convert="open"]) .nsit-calc-foot-cell:has([data-action="fill-calc-convert"]){display:none}`);
     // 汇率计算默认收起来、弹窗改成靠右停靠，展开时才恢复两栏宽度（压过上面居中和 1180px 那套）。
     injectStyles(`#${APP_ID} .nsit-calc-insert{white-space:pre-wrap}#${APP_ID} .nsit-calc-value-card .nsit-rate-value{order:0;width:auto;margin-right:auto}#${APP_ID} .nsit-calc-value-card .nsit-value small{font-size:20px}#${APP_ID} .nsit-calc-value-card .nsit-value-result{margin-top:6px;padding-bottom:10px}#${APP_ID} .nsit-calc-modal input:disabled{background:var(--nsit-sunken);color:var(--nsit-faint);cursor:not-allowed}#${APP_ID} .nsit-calc-payback-fields{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);padding-top:10px;border-top:1px solid var(--nsit-line)}#${APP_ID} .nsit-calc-payback-result{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin-top:8px}#${APP_ID} .nsit-calc-payback-result b{flex:none;color:var(--nsit-accent);font-size:18px;font-weight:750;line-height:1.2}#${APP_ID} .nsit-calc-payback-result[data-state="done"] b{color:var(--nsit-ok)}#${APP_ID} .nsit-calc-payback-result small{min-width:0;color:var(--nsit-muted);font-size:12px}#${APP_ID} .nsit-calc-foot-cell{gap:10px}#${APP_ID} .nsit-calc-foot-cell .nsit-card-toggle{font-size:13px}#${APP_ID} .nsit-calc-dialog{position:relative}#${APP_ID}.nsit-calc-generating .nsit-calc-loading{display:grid}#${APP_ID}.nsit-calc-open .nsit-calc-modal{place-items:center end}#${APP_ID} .nsit-calc-dialog{width:min(620px,100%)}#${APP_ID} .nsit-calc-body{grid-template-columns:1fr}#${APP_ID} .nsit-calc-panel+.nsit-calc-panel{border-top:1px solid var(--nsit-line);border-left:0}#${APP_ID} .nsit-calc-convert-body{display:grid;gap:12px;min-width:0}#${APP_ID} .nsit-calc-panel-head .nsit-calc-convert-toggle{display:inline-flex;align-items:center;gap:7px;color:var(--nsit-ink);font-size:15px;font-weight:600}#${APP_ID} .nsit-calc-panel-head .nsit-calc-convert-entry{gap:6px;padding:3px 8px;border:1px solid var(--nsit-info-line-3);border-radius:6px;background:var(--nsit-info-soft);color:var(--nsit-info-ink);font-size:13px;line-height:1.5}#${APP_ID} .nsit-calc-panel-head .nsit-calc-convert-entry:hover{border-color:var(--nsit-info-ink);background:var(--nsit-info);color:var(--nsit-on-info)}#${APP_ID} .nsit-calc-chevron{display:block;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .15s ease}#${APP_ID} .nsit-calc-dialog[data-nsit-convert="open"] .nsit-calc-chevron{transform:rotate(135deg)}#${APP_ID} .nsit-calc-dialog[data-nsit-convert="open"] .nsit-calc-convert-entry{display:none}#${APP_ID} .nsit-calc-dialog:not([data-nsit-convert="open"]) .nsit-calc-panel[data-nsit-calc-panel="convert"]{display:none}@media(min-width:1081px){#${APP_ID} .nsit-calc-dialog[data-nsit-convert="open"]{width:min(1180px,100%)}#${APP_ID} .nsit-calc-dialog[data-nsit-convert="open"] .nsit-calc-body{grid-template-columns:repeat(2,minmax(0,1fr))}#${APP_ID} .nsit-calc-dialog[data-nsit-convert="open"] .nsit-calc-panel+.nsit-calc-panel{border-top:0;border-left:1px solid var(--nsit-line)}}`);
+    injectStyles(`#${APP_ID} .nsit-editor-segment{display:inline-flex;align-items:stretch;margin:0 7px 0 0;vertical-align:baseline;isolation:isolate}#${APP_ID} .nsit-editor-segment>.nsit-trigger{display:inline-flex;align-items:center;margin:0;border-radius:0;vertical-align:baseline;white-space:nowrap}#${APP_ID} .nsit-editor-segment>.nsit-trigger:first-child,#${APP_ID} .nsit-editor-segment>.nsit-trigger.is-first-visible{border-top-left-radius:5px;border-bottom-left-radius:5px}#${APP_ID} .nsit-editor-segment>.nsit-trigger:last-child,#${APP_ID} .nsit-editor-segment>.nsit-trigger.is-last-visible{border-top-right-radius:5px;border-bottom-right-radius:5px}#${APP_ID} .nsit-editor-segment>.nsit-trigger+.nsit-trigger{margin-left:-1px}#${APP_ID} .nsit-editor-segment>.nsit-trigger:hover,#${APP_ID} .nsit-editor-segment>.nsit-trigger:focus-visible{position:relative;z-index:2}`);
+    injectStyles(`#${APP_ID} .nsit-admin-call{position:relative;z-index:0;display:inline-flex;align-items:center;margin:0 7px 0 0;vertical-align:baseline;isolation:isolate}#${APP_ID} .nsit-admin-call:hover{z-index:30}#${APP_ID} .nsit-admin-call>.nsit-trigger{display:inline-flex;align-items:center;gap:4px;margin:0;vertical-align:baseline}#${APP_ID} .nsit-trigger.nsit-admin-call-trigger{border-color:var(--nsit-danger-edge);background:var(--nsit-danger-soft-3);color:var(--nsit-danger-ink)}#${APP_ID} .nsit-trigger.nsit-admin-call-trigger:hover{border-color:var(--nsit-danger);background:var(--nsit-danger);color:var(--nsit-on-accent)}#${APP_ID} .nsit-admin-call-menu{display:none;position:absolute;z-index:40;top:calc(100% + 5px);left:0;min-width:132px;padding:5px;border:1px solid var(--nsit-line-strong);border-radius:8px;background:var(--nsit-surface);box-shadow:0 8px 18px var(--nsit-shadow-soft)}#${APP_ID} .nsit-admin-call-menu::before{position:absolute;right:0;bottom:100%;left:0;height:6px;content:""}#${APP_ID} .nsit-admin-call:hover .nsit-admin-call-menu{display:grid;gap:2px}#${APP_ID} .nsit-admin-call-menu button{display:block;width:100%;margin:0;padding:7px 9px;border:0;border-radius:5px;background:transparent;color:var(--nsit-ink-soft-5);font:600 13px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:left;white-space:nowrap}#${APP_ID} .nsit-admin-call-menu button:hover{background:var(--nsit-danger-soft-3);color:var(--nsit-danger-ink)}`);
     app.innerHTML = `
-      <button type="button" class="nsit-trigger" aria-haspopup="dialog">出🐔模板</button>
-      ${replyMode ? '<button type="button" class="nsit-trigger nsit-calc-trigger" aria-haspopup="dialog">剩余价值计算</button>' : ''}
+      ${editorSegmentMarkup(replyMode)}
+      ${adminCall ? adminCallMarkup() : ''}
       ${buyTemplateMarkup()}
       <div class="nsit-modal" aria-hidden="true">
       <div class="nsit-dialog-wrap">
@@ -1153,12 +1163,21 @@ function formValues(app) {
     // 临时宿主（列表页用来承载设置弹窗的空壳）不该露出任何模板入口
     if (app.dataset.nsitFlagHost !== undefined) return;
     [
-      ['editorTemplates', '.nsit-trigger:not(.nsit-buy-trigger):not(.nsit-calc-trigger)'],
+      ['editorTemplates', '.nsit-trigger:not(.nsit-buy-trigger):not(.nsit-calc-trigger):not(.nsit-admin-call-trigger)'],
       ['buyTemplate', '.nsit-buy-trigger'],
       ['calculator', '.nsit-calc-trigger'],
+      ['adminCall', '.nsit-admin-call'],
     ].forEach(([key, selector]) => {
       const button = app.querySelector(selector);
       if (button) button.style.display = featureEnabled(key) ? '' : 'none';
+    });
+    app.querySelectorAll('.nsit-editor-segment').forEach((segment) => {
+      const buttons = Array.from(segment.querySelectorAll('.nsit-trigger'));
+      const visible = buttons.filter((button) => button.style.display !== 'none');
+      buttons.forEach((button) => {
+        button.classList.toggle('is-first-visible', button === visible[0]);
+        button.classList.toggle('is-last-visible', button === visible[visible.length - 1]);
+      });
     });
   }
 
@@ -6345,14 +6364,14 @@ function replyEditor() {
     const editor = document.querySelector('#editor-body') || replyEditor();
     if (!editor) return;
     const isReply = !title;
-    const app = createApp({ replyMode: isReply });
-    app._nsitEditor = editor;
-    const closeButton = app.querySelector('.nsit-shell [data-action="close"]');
-    if (closeButton) closeButton.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
     const privateMessageToolbar = editor.closest('.message-input')
       ? editor.closest('#code-mirror-editor')?.closest('.cm-wrapper')?.previousElementSibling
       : null;
     const insidePrivateMessageToolbar = Boolean(privateMessageToolbar?.matches('.mde-toolbar'));
+    const app = createApp({ replyMode: isReply, adminCall: isReply && !insidePrivateMessageToolbar });
+    app._nsitEditor = editor;
+    const closeButton = app.querySelector('.nsit-shell [data-action="close"]');
+    if (closeButton) closeButton.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
     if (insidePrivateMessageToolbar) privateMessageToolbar.append(app);
     else {
       const hint = document.querySelector('#editor-body .window_header a[href*="runoob.com/markdown"]');
@@ -6874,6 +6893,16 @@ function replyEditor() {
       app.querySelector('[data-nsit-buy-catalog-search]')?.focus();
     });
     app.querySelector('.nsit-calc-trigger')?.addEventListener('click', () => openCalcModal(app));
+    app.querySelector('.nsit-admin-call')?.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-nsit-admin-call-action]');
+      if (!button) return;
+      const text = {
+        admin: '@admin',
+        minus: '-10+1 @admin',
+        ai: '发现 AI，申请击毙 @admin',
+      }[button.dataset.nsitAdminCallAction];
+      if (text) insertEditorText(app, text);
+    });
     app.querySelector('.nsit-modal').addEventListener('click', (event) => {
       if (event.target === event.currentTarget) {
         closeModal(app);

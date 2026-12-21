@@ -46,14 +46,14 @@
     const editor = document.querySelector('#editor-body') || replyEditor();
     if (!editor) return;
     const isReply = !title;
-    const app = createApp({ replyMode: isReply });
-    app._nsitEditor = editor;
-    const closeButton = app.querySelector('.nsit-shell [data-action="close"]');
-    if (closeButton) closeButton.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
     const privateMessageToolbar = editor.closest('.message-input')
       ? editor.closest('#code-mirror-editor')?.closest('.cm-wrapper')?.previousElementSibling
       : null;
     const insidePrivateMessageToolbar = Boolean(privateMessageToolbar?.matches('.mde-toolbar'));
+    const app = createApp({ replyMode: isReply, adminCall: isReply && !insidePrivateMessageToolbar });
+    app._nsitEditor = editor;
+    const closeButton = app.querySelector('.nsit-shell [data-action="close"]');
+    if (closeButton) closeButton.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
     if (insidePrivateMessageToolbar) privateMessageToolbar.append(app);
     else {
       const hint = document.querySelector('#editor-body .window_header a[href*="runoob.com/markdown"]');
@@ -575,6 +575,16 @@
       app.querySelector('[data-nsit-buy-catalog-search]')?.focus();
     });
     app.querySelector('.nsit-calc-trigger')?.addEventListener('click', () => openCalcModal(app));
+    app.querySelector('.nsit-admin-call')?.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-nsit-admin-call-action]');
+      if (!button) return;
+      const text = {
+        admin: '@admin',
+        minus: '-10+1 @admin',
+        ai: '发现 AI，申请击毙 @admin',
+      }[button.dataset.nsitAdminCallAction];
+      if (text) insertEditorText(app, text);
+    });
     app.querySelector('.nsit-modal').addEventListener('click', (event) => {
       if (event.target === event.currentTarget) {
         closeModal(app);

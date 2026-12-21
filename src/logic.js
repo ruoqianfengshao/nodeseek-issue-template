@@ -143,12 +143,21 @@
     // 临时宿主（列表页用来承载设置弹窗的空壳）不该露出任何模板入口
     if (app.dataset.nsitFlagHost !== undefined) return;
     [
-      ['editorTemplates', '.nsit-trigger:not(.nsit-buy-trigger):not(.nsit-calc-trigger)'],
+      ['editorTemplates', '.nsit-trigger:not(.nsit-buy-trigger):not(.nsit-calc-trigger):not(.nsit-admin-call-trigger)'],
       ['buyTemplate', '.nsit-buy-trigger'],
       ['calculator', '.nsit-calc-trigger'],
+      ['adminCall', '.nsit-admin-call'],
     ].forEach(([key, selector]) => {
       const button = app.querySelector(selector);
       if (button) button.style.display = featureEnabled(key) ? '' : 'none';
+    });
+    app.querySelectorAll('.nsit-editor-segment').forEach((segment) => {
+      const buttons = Array.from(segment.querySelectorAll('.nsit-trigger'));
+      const visible = buttons.filter((button) => button.style.display !== 'none');
+      buttons.forEach((button) => {
+        button.classList.toggle('is-first-visible', button === visible[0]);
+        button.classList.toggle('is-last-visible', button === visible[visible.length - 1]);
+      });
     });
   }
 

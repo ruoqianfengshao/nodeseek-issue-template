@@ -2354,18 +2354,21 @@
     if (!content) return false;
     const target = editorTarget(app);
     const codeMirror = target?.matches?.('.CodeMirror') ? target : target?.querySelector?.('.CodeMirror');
-    if (codeMirror?.CodeMirror && typeof codeMirror.CodeMirror.getValue === 'function' && typeof codeMirror.CodeMirror.setValue === 'function') {
-      const editor = codeMirror.CodeMirror;
-      const current = editor.getValue();
-      editor.setValue(`${current}${current.trim() ? (current.endsWith('\n') ? '\n' : '\n\n') : ''}${content}`);
-      editor.focus();
+    if (codeMirror?.CodeMirror && typeof codeMirror.CodeMirror.replaceSelection === 'function') {
+      codeMirror.CodeMirror.replaceSelection(content);
+      codeMirror.CodeMirror.focus();
       return true;
     }
     const textarea = target?.matches?.('textarea') ? target : target?.querySelector?.('textarea') || Array.from(document.querySelectorAll('#mde-title ~ textarea, textarea')).find((element) => !app.contains(element));
     if (!textarea) return false;
     const current = textarea.value;
+    const start = Number.isInteger(textarea.selectionStart) ? textarea.selectionStart : current.length;
+    const end = Number.isInteger(textarea.selectionEnd) ? textarea.selectionEnd : start;
+    const next = `${current.slice(0, start)}${content}${current.slice(end)}`;
     const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
-    setter.call(textarea, `${current}${current.trim() ? (current.endsWith('\n') ? '\n' : '\n\n') : ''}${content}`);
+    setter.call(textarea, next);
+    textarea.focus();
+    if (typeof textarea.setSelectionRange === 'function') textarea.setSelectionRange(start + content.length, start + content.length);
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
     textarea.dispatchEvent(new Event('change', { bubbles: true }));
     return true;

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeSeek Issue Templates
 // @namespace    https://www.nodeseek.com/
-// @version      1.4.59
+// @version      1.4.60
 // @description  在 NodeSeek 发帖或编辑帖页面用表单生成交易帖，并回填 Markdown 编辑器。
 // @author       vico
 // @updateURL    https://github.com/ruoqianfengshao/nodeseek-issue-template/releases/latest/download/NodeSeek.Issue.Templates.min.user.js
@@ -22,7 +22,7 @@
   'use strict';
 
 const APP_ID = 'nsit-app';
-  const VERSION = '1.4.59';
+  const VERSION = '1.4.60';
   const NODEIMAGE_KEY = 'nsit-nodeimage-api-key';
   const RUNTIME_KEY = '__nodeSeekIssueTemplatesRuntime__';
   const STORAGE_KEY = 'nsit-single-server-draft-v1';
@@ -37,7 +37,7 @@ const APP_ID = 'nsit-app';
     ['editorTemplates', '出鸡模板', '发帖 / 回帖编辑器里的「出🐔模板」入口'],
     ['buyTemplate', '收鸡模板', '编辑器里的「收🐔模板」入口'],
     ['calculator', '价值计算', '回帖 / 私信编辑器里的计算器入口'],
-    ['adminCall', '呼叫管理', '回帖编辑器里的「呼叫管理」下拉入口'],
+    ['adminCall', '呼叫管理', '发帖 / 回帖编辑器里的「呼叫管理」下拉入口'],
     ['lucky', '抽奖配置', '编辑器里的「抽奖配置」入口'],
     ['luckyNotify', '抽奖与中奖通知', '个人统计里的「抽奖 / 中奖」入口，以及帖子的开奖公告按钮'],
     ['tradeStatus', '交易状态', '帖子页 #0 楼旁的「已出 / 已收」按钮'],
@@ -6371,7 +6371,7 @@ function replyEditor() {
       ? editor.closest('#code-mirror-editor')?.closest('.cm-wrapper')?.previousElementSibling
       : null;
     const insidePrivateMessageToolbar = Boolean(privateMessageToolbar?.matches('.mde-toolbar'));
-    const app = createApp({ replyMode: isReply, adminCall: isReply && !insidePrivateMessageToolbar });
+    const app = createApp({ replyMode: isReply, adminCall: !insidePrivateMessageToolbar });
     app._nsitEditor = editor;
     const closeButton = app.querySelector('.nsit-shell [data-action="close"]');
     if (closeButton) closeButton.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
